@@ -71,6 +71,12 @@ public class SecurityConfig {
                                 "/api/vehiculos/**")
                         .hasAnyRole("USER", "ADMIN")
 
+                        .requestMatchers("/api/reservas/**")
+                        .hasAnyRole("USER", "ADMIN")
+
+                        .requestMatchers("/api/alquileres/**")
+                        .hasRole("ADMIN")
+
                         .requestMatchers("/api/auth/**")
                         .authenticated()
 
