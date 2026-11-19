@@ -1,9 +1,10 @@
 package com.noir.backend.controller;
 
-import com.noir.backend.model.Vehiculo;
+import com.noir.backend.dto.VehiculoDTO;
 import com.noir.backend.service.VehiculoService;
 
-import org.springframework.security.access.prepost.PreAuthorize;
+import java.util.List;
+
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,71 +15,47 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-import java.util.Optional;
-
 @RestController
 @RequestMapping("/api/vehiculos")
 public class VehiculoController {
+    private final VehiculoService servicio;
 
-    private final VehiculoService vehiculoService;
-
-    public VehiculoController(
-            VehiculoService vehiculoService) {
-
-        this.vehiculoService = vehiculoService;
+    public VehiculoController(VehiculoService servicio) {
+        this.servicio = servicio;
     }
 
     @GetMapping
-    public List<Vehiculo> listar() {
-        return vehiculoService.listar();
+    public List<VehiculoDTO> listar() {
+        return servicio.listar();
     }
 
     @GetMapping("/{id}")
-    public Optional<Vehiculo> buscarPorId(
-            @PathVariable Long id) {
-
-        return vehiculoService.buscarPorId(id);
+    public VehiculoDTO obtener(@PathVariable Long id) {
+        return servicio.buscarPorId(id);
     }
 
     @GetMapping("/marca")
-    public List<Vehiculo> buscarPorMarca(
-            @RequestParam String nombre) {
-
-        return vehiculoService.buscarPorMarca(nombre);
+    public List<VehiculoDTO> porMarca(@RequestParam String nombre) {
+        return servicio.buscarPorMarca(nombre);
     }
 
     @GetMapping("/categoria")
-    public List<Vehiculo> buscarPorCategoria(
-            @RequestParam String nombre) {
-
-        return vehiculoService
-                .buscarPorCategoria(nombre);
+    public List<VehiculoDTO> porCategoria(@RequestParam String nombre) {
+        return servicio.buscarPorCategoria(nombre);
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    public Vehiculo guardar(
-            @RequestBody Vehiculo vehiculo) {
-
-        return vehiculoService.guardar(vehiculo);
+    public VehiculoDTO crear(@RequestBody VehiculoDTO datos) {
+        return servicio.guardar(null, datos);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public Vehiculo actualizar(
-            @PathVariable Long id,
-            @RequestBody Vehiculo vehiculo) {
-
-        return vehiculoService
-                .actualizar(id, vehiculo);
+    public VehiculoDTO actualizar(@PathVariable Long id, @RequestBody VehiculoDTO datos) {
+        return servicio.guardar(id, datos);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public void eliminar(
-            @PathVariable Long id) {
-
-        vehiculoService.eliminar(id);
+    public void eliminar(@PathVariable Long id) {
+        servicio.eliminar(id);
     }
 }

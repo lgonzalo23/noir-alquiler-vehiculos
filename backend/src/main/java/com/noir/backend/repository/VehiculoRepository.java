@@ -2,18 +2,28 @@ package com.noir.backend.repository;
 
 import com.noir.backend.model.Vehiculo;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import jakarta.persistence.LockModeType;
 
 import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 public interface VehiculoRepository extends JpaRepository<Vehiculo, Long> {
+    List<Vehiculo> findByModeloVehiculoMarcaContainingIgnoreCase(String marca);
 
-    @Query("SELECT v FROM Vehiculo v WHERE v.marca LIKE %:marca%")
-    List<Vehiculo> buscarPorMarca(@Param("marca") String marca);
+    List<Vehiculo> findByModeloVehiculoCategoriaNombreIgnoreCase(String categoria);
 
-    @Query("SELECT v FROM Vehiculo v WHERE v.categoria.nombre = :categoria")
-    List<Vehiculo> buscarPorCategoria(
-            @Param("categoria") String categoria);
+    long countByModeloVehiculoId(Long modeloId);
+
+    boolean existsByPlaca(String placa);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<Vehiculo> findByModeloVehiculoIdOrderByIdAsc(Long modeloId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from Vehiculo v where v.id = :id")
+    Optional<Vehiculo> bloquearPorId(Long id);
 }

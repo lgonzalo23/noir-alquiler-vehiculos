@@ -2,17 +2,19 @@ package com.noir.backend.config;
 
 import com.noir.backend.model.Usuario;
 import com.noir.backend.repository.UsuarioRepository;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
+@Profile("dev")
 public class DataInitializer {
 
     @Bean
-    public CommandLineRunner cargarUsuariosIniciales(
-            UsuarioRepository usuarioRepository,
+    public CommandLineRunner cargarUsuariosIniciales(UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder) {
 
         return args -> {

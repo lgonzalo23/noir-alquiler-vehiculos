@@ -4,7 +4,6 @@ import com.noir.backend.dto.UsuarioDTO;
 import com.noir.backend.model.Usuario;
 import com.noir.backend.service.UsuarioService;
 
-
 import java.util.List;
 import java.util.Optional;
 
@@ -39,16 +38,12 @@ public class UsuarioController {
     }
 
     @GetMapping("/correo")
-    public List<UsuarioDTO> buscarPorCorreo(
-            @RequestParam String valor) {
-
+    public List<UsuarioDTO> buscarPorCorreo(@RequestParam String valor) {
         return usuarioService.buscarPorCorreo(valor);
     }
 
     @GetMapping("/rol")
-    public List<UsuarioDTO> buscarPorRol(
-            @RequestParam String valor) {
-
+    public List<UsuarioDTO> buscarPorRol(@RequestParam String valor) {
         return usuarioService.buscarPorRol(valor);
     }
 
@@ -58,10 +53,7 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}")
-    public UsuarioDTO actualizar(
-            @PathVariable Long id,
-            @RequestBody Usuario usuario) {
-
+    public UsuarioDTO actualizar(@PathVariable Long id, @RequestBody Usuario usuario) {
         return usuarioService.actualizar(id, usuario);
     }
 

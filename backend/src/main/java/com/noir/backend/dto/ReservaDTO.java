@@ -5,21 +5,36 @@ import java.time.LocalDate;
 public class ReservaDTO {
 
     private Long id;
-
     private Long usuarioId;
     private String usuarioNombre;
-
     private Long vehiculoId;
+    private String vehiculoPlaca;
     private String vehiculoMarca;
     private String vehiculoModelo;
-
+    private Long modeloVehiculoId;
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
-
     private Double costoEstimado;
     private String estado;
 
     public ReservaDTO() {
+    }
+
+    public ReservaDTO(Long id, Long usuarioId, String usuarioNombre, Long vehiculoId, String vehiculoPlaca,
+            String vehiculoMarca, String vehiculoModelo, Long modeloVehiculoId, LocalDate fechaInicio,
+            LocalDate fechaFin, Double costoEstimado, String estado) {
+        this.id = id;
+        this.usuarioId = usuarioId;
+        this.usuarioNombre = usuarioNombre;
+        this.vehiculoId = vehiculoId;
+        this.vehiculoPlaca = vehiculoPlaca;
+        this.vehiculoMarca = vehiculoMarca;
+        this.vehiculoModelo = vehiculoModelo;
+        this.modeloVehiculoId = modeloVehiculoId;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.costoEstimado = costoEstimado;
+        this.estado = estado;
     }
 
     public Long getId() {
@@ -54,6 +69,14 @@ public class ReservaDTO {
         this.vehiculoId = vehiculoId;
     }
 
+    public String getVehiculoPlaca() {
+        return vehiculoPlaca;
+    }
+
+    public void setVehiculoPlaca(String vehiculoPlaca) {
+        this.vehiculoPlaca = vehiculoPlaca;
+    }
+
     public String getVehiculoMarca() {
         return vehiculoMarca;
     }
@@ -68,6 +91,14 @@ public class ReservaDTO {
 
     public void setVehiculoModelo(String vehiculoModelo) {
         this.vehiculoModelo = vehiculoModelo;
+    }
+
+    public Long getModeloVehiculoId() {
+        return modeloVehiculoId;
+    }
+
+    public void setModeloVehiculoId(Long modeloVehiculoId) {
+        this.modeloVehiculoId = modeloVehiculoId;
     }
 
     public LocalDate getFechaInicio() {

@@ -14,8 +14,8 @@ public class UsuarioDTO {
     public UsuarioDTO() {
     }
 
-    public UsuarioDTO(Long id, String nombres, String apellidos, String dni,
-                      String telefono, String correo, String rol, Boolean estado) {
+    public UsuarioDTO(Long id, String nombres, String apellidos, String dni, String telefono, String correo,
+            String rol, Boolean estado) {
         this.id = id;
         this.nombres = nombres;
         this.apellidos = apellidos;
