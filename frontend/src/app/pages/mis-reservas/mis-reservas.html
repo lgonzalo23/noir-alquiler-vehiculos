@@ -1,0 +1,113 @@
+<main class="reservas-page">
+  <section class="container historial" aria-labelledby="tituloReservas">
+    <header class="cabecera">
+      <div class="cabecera-principal">
+        <h1 id="tituloReservas" class="h2 fw-bold text-white mb-0">Mis reservas</h1>
+        <a routerLink="/vehiculos" class="btn btn-outline-light"
+          >Ver vehículos <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i
+        ></a>
+      </div>
+      <div class="barra-reservas">
+        @if (!cargando() && !error()) {
+          <span class="text-white-50 fs-6" role="status"
+            >{{ reservasVisibles().length }}
+            {{ reservasVisibles().length === 1 ? 'reserva' : 'reservas' }}</span
+          >
+        }
+        <div class="acciones-filtro">
+          <label for="estadoReserva" class="visually-hidden">Filtrar por estado</label>
+          <select
+            id="estadoReserva"
+            #filtro
+            class="form-select"
+            [value]="estadoSeleccionado()"
+            (change)="filtrar(filtro.value)"
+            [disabled]="cargando() || !!error()"
+          >
+            <option value="">Todos los estados</option>
+            @for (estado of estados; track estado) {
+              <option [value]="estado">{{ estado | titlecase }}</option>
+            }
+          </select>
+          @if (estadoSeleccionado()) {
+            <button type="button" class="btn btn-sm btn-outline-light" (click)="filtrar('')">
+              Limpiar
+            </button>
+          }
+        </div>
+      </div>
+    </header>
+
+    @if (cargando()) {
+      <div role="status" class="py-4 text-white">
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Cargando
+        reservas…
+      </div>
+    } @else if (error()) {
+      <div class="alert alert-danger" role="alert">
+        {{ error() }}
+        <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="cargar()">
+          Reintentar
+        </button>
+      </div>
+    } @else {
+      <div class="reservas-lista">
+        @for (reserva of reservasVisibles(); track reserva.id) {
+          <article class="reserva">
+            <div class="foto-reserva">
+              <i class="bi bi-car-front fs-3" aria-hidden="true"></i>
+              @if (fotos().get(reserva.modeloVehiculoId); as foto) {
+                <img [src]="foto" alt="" loading="lazy" (error)="ocultarFoto($event)" />
+              }
+            </div>
+            <div class="vehiculo">
+              <h2 class="h5 fw-bold mb-1">
+                {{ reserva.vehiculoMarca }} {{ reserva.vehiculoModelo }}
+              </h2>
+              <p class="text-secondary small mb-1">Placa {{ reserva.vehiculoPlaca }}</p>
+              <span
+                class="badge rounded-pill border"
+                [class.text-bg-dark]="reserva.estado === 'CONFIRMADA'"
+                [class.text-bg-secondary]="reserva.estado === 'VENCIDA'"
+                [class.text-bg-light]="
+                  reserva.estado !== 'CONFIRMADA' && reserva.estado !== 'VENCIDA'
+                "
+                >{{ reserva.estado | titlecase }}</span
+              >
+            </div>
+            <dl class="fechas mb-0">
+              <div>
+                <dt><i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Recogida</dt>
+                <dd>
+                  <time [attr.datetime]="reserva.fechaInicio">{{
+                    reserva.fechaInicio | date: 'dd/MM/yyyy'
+                  }}</time>
+                </dd>
+              </div>
+              <div>
+                <dt><i class="bi bi-calendar-check me-1" aria-hidden="true"></i>Devolución</dt>
+                <dd>
+                  <time [attr.datetime]="reserva.fechaFin">{{
+                    reserva.fechaFin | date: 'dd/MM/yyyy'
+                  }}</time>
+                </dd>
+              </div>
+            </dl>
+            <div class="importe">
+              <span class="small text-secondary">Costo estimado</span
+              ><strong>S/ {{ reserva.costoEstimado | number: '1.2-2' }}</strong>
+            </div>
+          </article>
+        } @empty {
+          <div class="col-12">
+            <p class="alert alert-secondary mb-0">
+              {{
+                reservas().length ? 'No tienes reservas en este estado.' : 'Aún no tienes reservas.'
+              }}
+            </p>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</main>

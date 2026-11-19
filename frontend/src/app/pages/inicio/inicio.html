@@ -1,0 +1,435 @@
+@if (route.snapshot.queryParamMap.get('acceso') === 'denegado') {
+  <div class="container pt-5 mt-5">
+    <div class="alert alert-danger" role="alert">
+      Acceso denegado. El panel requiere una cuenta ADMIN.
+    </div>
+  </div>
+}
+<!-- HERO -->
+<section id="inicio" class="hero-noir text-white">
+  <div class="container">
+    <div class="row align-items-center min-vh-100 g-4 g-lg-5 py-5">
+      <div class="col-12 col-lg-6 pt-5">
+        <h1 class="display-3 fw-bold">Alquila el auto que necesitas, cuando lo necesitas</h1>
+
+        <p class="lead text-white-50 my-4">
+          Encuentra vehículos para ciudad, viajes familiares o traslados ejecutivos. Revisa
+          opciones, características y precios desde NOIR.
+        </p>
+
+        <div class="d-flex flex-column flex-sm-row gap-3 mb-4">
+          <a href="#autos" class="btn btn-light btn-lg px-4"> Ver autos </a>
+
+          <a href="#servicios" class="btn btn-outline-light btn-lg px-4"> Cómo alquilar </a>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <div class="bg-white text-dark shadow-lg rounded-3 p-4 p-xl-5">
+          <p class="text-uppercase text-secondary small fw-semibold mb-2">Prepara tu viaje</p>
+          <h2 class="h3 fw-bold">Encuentra tu vehículo</h2>
+          <p class="text-secondary small mb-3">
+            Elige marca y tipo de vehículo para consultar nuestra flota.
+          </p>
+          <form class="row g-2 g-xl-3" (ngSubmit)="buscar()">
+            <div class="col-12">
+              <label for="marcaInicio" class="form-label small mb-1">Marca</label>
+              <input
+                id="marcaInicio"
+                class="form-control"
+                name="marca"
+                [(ngModel)]="marca"
+                placeholder="Ej. Toyota"
+              />
+            </div>
+            <div class="col-12">
+              <label for="categoriaInicio" class="form-label small mb-1">Tipo de vehículo</label>
+              <select
+                id="categoriaInicio"
+                name="categoria"
+                class="form-select"
+                [(ngModel)]="categoria"
+              >
+                <option value="">Todas las categorías</option>
+                @for (c of categorias(); track c.id) {
+                  <option [value]="c.nombre">{{ c.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="bg-light rounded-3 p-3 h-100">
+                <i class="bi bi-people me-2"></i>Compara capacidad
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="bg-light rounded-3 p-3 h-100">
+                <i class="bi bi-tag me-2"></i>Consulta precios por día
+              </div>
+            </div>
+            <div class="col-12 mt-3">
+              <button class="btn btn-dark w-100 py-2 py-xl-3">
+                <i class="bi bi-search me-2"></i>Buscar autos
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTOS -->
+<section id="autos" class="py-5 bg-dark text-white">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <span class="text-uppercase text-white-50 small fw-semibold"> Flota NOIR </span>
+      <h2 class="fw-bold mt-2">Elige el vehículo para tu alquiler</h2>
+      <p class="text-white-50 mb-0">
+        Opciones pensadas para ciudad, viajes familiares, traslados ejecutivos y rutas de trabajo.
+      </p>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 justify-content-center g-4">
+      <div class="col">
+        <article class="card auto-card h-100 border-0 shadow">
+          <img
+            src="/imagenes/auto-compacto.jpg"
+            class="card-img-top object-fit-cover"
+            alt="Auto compacto para alquiler urbano"
+          />
+          <div class="card-body p-4">
+            <i class="bi bi-building h1 text-dark"></i>
+            <h3 class="h4 fw-bold mt-3">Compacto</h3>
+            <p class="text-secondary">
+              Para recorridos urbanos, trámites y días con poco equipaje.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge rounded-pill text-bg-light text-secondary fw-semibold px-3 py-2"
+                >4 pasajeros</span
+              >
+              <span class="badge rounded-pill text-bg-light text-secondary fw-semibold px-3 py-2"
+                >Bajo consumo</span
+              >
+            </div>
+            <a routerLink="/vehiculos" class="btn btn-dark w-100 mt-4"> Consultar </a>
+          </div>
+        </article>
+      </div>
+
+      <div class="col">
+        <article class="card auto-card h-100 border-0 shadow">
+          <img
+            src="/imagenes/auto-sedan.jpg"
+            class="card-img-top object-fit-cover"
+            alt="Sedán ejecutivo para alquiler"
+          />
+          <div class="card-body p-4">
+            <i class="bi bi-briefcase h1 text-dark"></i>
+            <h3 class="h4 fw-bold mt-3">Sedán</h3>
+            <p class="text-secondary">Para reuniones, aeropuerto y traslados con más comodidad.</p>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge rounded-pill text-bg-light text-secondary fw-semibold px-3 py-2"
+                >4 pasajeros</span
+              >
+              <span class="badge rounded-pill text-bg-light text-secondary fw-semibold px-3 py-2"
+                >Automático</span
+              >
+            </div>
+            <a routerLink="/vehiculos" class="btn btn-dark w-100 mt-4"> Consultar </a>
+          </div>
+        </article>
+      </div>
+
+      <div class="col">
+        <article class="card auto-card h-100 border-0 shadow">
+          <img
+            src="/imagenes/auto-suv.jpg"
+            class="card-img-top object-fit-cover"
+            alt="SUV familiar para alquiler"
+          />
+          <div class="card-body p-4">
+            <i class="bi bi-luggage h1 text-dark"></i>
+            <h3 class="h4 fw-bold mt-3">SUV</h3>
+            <p class="text-secondary">Para viajar con familia, más espacio y mayor capacidad.</p>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge rounded-pill text-bg-light text-secondary fw-semibold px-3 py-2"
+                >5 pasajeros</span
+              >
+              <span class="badge rounded-pill text-bg-light text-secondary fw-semibold px-3 py-2"
+                >3 maletas</span
+              >
+            </div>
+            <a routerLink="/vehiculos" class="btn btn-dark w-100 mt-4"> Consultar </a>
+          </div>
+        </article>
+      </div>
+
+      <div class="col">
+        <article class="card auto-card h-100 border-0 shadow">
+          <img
+            src="/imagenes/auto-pickup.jpg"
+            class="card-img-top object-fit-cover"
+            alt="Pickup para alquiler"
+          />
+          <div class="card-body p-4">
+            <i class="bi bi-tools h1 text-dark"></i>
+            <h3 class="h4 fw-bold mt-3">Pickup</h3>
+            <p class="text-secondary">
+              Para trabajo, caminos exigentes o traslado de carga ligera.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge rounded-pill text-bg-light text-secondary fw-semibold px-3 py-2"
+                >Carga ligera</span
+              >
+              <span class="badge rounded-pill text-bg-light text-secondary fw-semibold px-3 py-2"
+                >Mayor altura</span
+              >
+            </div>
+            <a routerLink="/vehiculos" class="btn btn-dark w-100 mt-4"> Consultar </a>
+          </div>
+        </article>
+      </div>
+
+      <div class="col">
+        <article class="card auto-card h-100 border-0 shadow">
+          <img
+            src="/imagenes/auto-lujo.jpg"
+            class="card-img-top object-fit-cover"
+            alt="Auto de lujo para alquiler premium"
+          />
+          <div class="card-body p-4">
+            <i class="bi bi-gem h1 text-dark"></i>
+            <h3 class="h4 fw-bold mt-3">Lujo</h3>
+            <p class="text-secondary">Para eventos, ocasiones especiales y traslados premium.</p>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge rounded-pill text-bg-light text-secondary fw-semibold px-3 py-2"
+                >Premium</span
+              >
+              <span class="badge rounded-pill text-bg-light text-secondary fw-semibold px-3 py-2"
+                >Alta gama</span
+              >
+            </div>
+            <a routerLink="/vehiculos" class="btn btn-dark w-100 mt-4"> Consultar </a>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div
+      class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 border-top border-light border-opacity-25 pt-4 mt-5"
+    >
+      <div>
+        <h3 class="h5 fw-bold mb-1">¿Ya sabes qué auto necesitas?</h3>
+        <p class="text-white-50 mb-0">Compara marcas, categorías y precios desde el catálogo.</p>
+      </div>
+      <a routerLink="/vehiculos" class="btn btn-light"> Consultar vehículos </a>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIO -->
+<section id="nosotros" class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-12 col-lg-6">
+        <img
+          src="/imagenes/servicio-noir.jpg"
+          class="img-fluid service-img object-fit-cover rounded-3 shadow"
+          alt="Vehículos de alquiler listos para entrega"
+        />
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <span class="text-uppercase text-secondary small fw-semibold"> Servicio NOIR </span>
+        <h2 class="fw-bold mt-2">Movilidad organizada para cada cliente</h2>
+        <p class="text-secondary">
+          La experiencia de NOIR está pensada para que el cliente encuentre un vehículo, revise las
+          condiciones del alquiler y conozca sus opciones de forma sencilla.
+        </p>
+
+        <div class="row g-3 mt-2">
+          <div class="col-12 col-sm-6">
+            <div class="border rounded-3 p-3 h-100 shadow-sm hover-lift-sm">
+              <i class="bi bi-car-front h3 text-dark"></i>
+              <h3 class="h5 fw-bold mt-2">Opciones claras</h3>
+              <p class="text-secondary mb-0">Vehículos organizados por tipo de uso y necesidad.</p>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6">
+            <div class="border rounded-3 p-3 h-100 shadow-sm hover-lift-sm">
+              <i class="bi bi-calendar-event h3 text-dark"></i>
+              <h3 class="h5 fw-bold mt-2">Detalles disponibles</h3>
+              <p class="text-secondary mb-0">
+                Capacidad, transmisión y precio por día en el catálogo.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6">
+            <div class="border rounded-3 p-3 h-100 shadow-sm hover-lift-sm">
+              <i class="bi bi-person-check h3 text-dark"></i>
+              <h3 class="h5 fw-bold mt-2">Cuenta cliente</h3>
+              <p class="text-secondary mb-0">Acceso para revisar los datos de tu perfil.</p>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6">
+            <div class="border rounded-3 p-3 h-100 shadow-sm hover-lift-sm">
+              <i class="bi bi-headset h3 text-dark"></i>
+              <h3 class="h5 fw-bold mt-2">Atención cercana</h3>
+              <p class="text-secondary mb-0">Información clara antes de confirmar el alquiler.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO ALQUILAR -->
+<section id="servicios" class="py-5 bg-dark text-white">
+  <div class="container py-4">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-12 col-lg-5">
+        <span class="text-uppercase text-white-50 small fw-semibold"> Cómo alquilar </span>
+        <h2 class="fw-bold mt-2">Un proceso claro de inicio a fin</h2>
+        <p class="text-white-50">
+          La idea es que sepas qué necesitas antes de tomar el auto y qué pasa después de elegirlo.
+        </p>
+        <img
+          src="/imagenes/alquilar-noir.jpg"
+          class="img-fluid process-img object-fit-cover rounded-3 shadow"
+          alt="Persona conduciendo un vehículo de alquiler"
+        />
+      </div>
+
+      <div class="col-12 col-lg-7">
+        <div class="d-flex flex-column gap-3">
+          <div class="d-flex gap-3 p-4 border border-light border-opacity-25 rounded-3 hover-slide">
+            <span
+              class="badge text-bg-light text-dark rounded-circle step-number d-inline-flex align-items-center justify-content-center flex-shrink-0"
+              >1</span
+            >
+            <div>
+              <h3 class="h5 fw-bold">Define tu viaje</h3>
+              <p class="text-white-50 mb-0">
+                Selecciona punto de entrega, fecha de inicio, devolución y tipo de vehículo.
+              </p>
+            </div>
+          </div>
+
+          <div class="d-flex gap-3 p-4 border border-light border-opacity-25 rounded-3 hover-slide">
+            <span
+              class="badge text-bg-light text-dark rounded-circle step-number d-inline-flex align-items-center justify-content-center flex-shrink-0"
+              >2</span
+            >
+            <div>
+              <h3 class="h5 fw-bold">Revisa opciones</h3>
+              <p class="text-white-50 mb-0">
+                Compara autos según comodidad, capacidad y tipo de recorrido.
+              </p>
+            </div>
+          </div>
+
+          <div class="d-flex gap-3 p-4 border border-light border-opacity-25 rounded-3 hover-slide">
+            <span
+              class="badge text-bg-light text-dark rounded-circle step-number d-inline-flex align-items-center justify-content-center flex-shrink-0"
+              >3</span
+            >
+            <div>
+              <h3 class="h5 fw-bold">Prepara tu cuenta</h3>
+              <p class="text-white-50 mb-0">
+                Inicia sesión o crea una cuenta para consultar tus datos en NOIR.
+              </p>
+            </div>
+          </div>
+
+          <div class="d-flex gap-3 p-4 border border-light border-opacity-25 rounded-3 hover-slide">
+            <span
+              class="badge text-bg-light text-dark rounded-circle step-number d-inline-flex align-items-center justify-content-center flex-shrink-0"
+              >4</span
+            >
+            <div>
+              <h3 class="h5 fw-bold">Recibe el vehículo</h3>
+              <p class="text-white-50 mb-0">
+                Coordina la entrega, conduce y devuelve el auto en la fecha acordada.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REQUISITOS -->
+<section id="requisitos" class="py-5 bg-light">
+  <div class="container py-4">
+    <div class="card border-0 shadow overflow-hidden">
+      <div class="row g-0 align-items-stretch">
+        <div class="col-12 col-lg-5">
+          <img
+            src="/imagenes/requisitos-noir.jpg"
+            class="w-100 h-100 object-fit-cover requisitos-img"
+            alt="Entrega de llaves para alquiler de auto"
+          />
+        </div>
+
+        <div class="col-12 col-lg-7">
+          <div class="p-4 p-lg-5">
+            <span class="text-uppercase text-secondary small fw-semibold"> Requisitos </span>
+            <h2 class="fw-bold mt-2">Antes de retirar el vehículo</h2>
+            <p class="text-secondary">
+              Para entregar el auto sin demoras, NOIR valida tres puntos básicos al momento de
+              confirmar la solicitud.
+            </p>
+
+            <div class="d-grid gap-3 mt-4">
+              <div class="d-flex gap-3 align-items-start border-bottom rounded-3 p-2 hover-icon">
+                <i
+                  class="bi bi-person-vcard d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-dark text-white requisitos-icon"
+                ></i>
+                <div>
+                  <h3 class="h6 fw-bold mb-1">Documento de identidad</h3>
+                  <p class="text-secondary mb-0">
+                    Debe coincidir con los datos registrados en la cuenta.
+                  </p>
+                </div>
+              </div>
+
+              <div class="d-flex gap-3 align-items-start border-bottom rounded-3 p-2 hover-icon">
+                <i
+                  class="bi bi-card-checklist d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-dark text-white requisitos-icon"
+                ></i>
+                <div>
+                  <h3 class="h6 fw-bold mb-1">Licencia vigente</h3>
+                  <p class="text-secondary mb-0">
+                    Necesaria para retirar y conducir durante el alquiler.
+                  </p>
+                </div>
+              </div>
+
+              <div class="d-flex gap-3 align-items-start border-bottom rounded-3 p-2 hover-icon">
+                <i
+                  class="bi bi-credit-card d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-dark text-white requisitos-icon"
+                ></i>
+                <div>
+                  <h3 class="h6 fw-bold mb-1">Medio de garantía</h3>
+                  <p class="text-secondary mb-0">Se usa como respaldo para confirmar la reserva.</p>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="d-flex gap-3 align-items-center mt-4 rounded-3 bg-white p-3 text-dark border shadow-sm hover-lift-sm"
+            >
+              <i class="bi bi-clock-history"></i>
+              <span>Presenta estos documentos al retirar el auto en la fecha elegida.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

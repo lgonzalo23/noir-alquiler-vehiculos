@@ -1,0 +1,109 @@
+<main class="login-page acceso-page text-white d-flex align-items-center min-vh-100">
+  <section class="container py-4">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-12 col-lg-7">
+        <h1 class="display-4 fw-bold lh-1">Gestiona tu cuenta NOIR desde un solo lugar.</h1>
+        <p class="fs-6 text-white-50 my-3">
+          Inicia sesión para consultar tu perfil, revisar vehículos disponibles y comparar las
+          opciones de nuestra flota.
+        </p>
+
+        <div class="d-grid gap-2">
+          <div class="d-flex align-items-center gap-3">
+            <i
+              class="bi bi-calendar-check d-inline-flex align-items-center justify-content-center bg-white text-dark rounded-3 fs-5 p-2"
+            ></i>
+            <span>Perfil personal</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <i
+              class="bi bi-car-front d-inline-flex align-items-center justify-content-center bg-white text-dark rounded-3 fs-5 p-2"
+            ></i>
+            <span>Vehículos listos para comparar</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <i
+              class="bi bi-shield-check d-inline-flex align-items-center justify-content-center bg-white text-dark rounded-3 fs-5 p-2"
+            ></i>
+            <span>Datos protegidos</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5">
+        <div class="bg-white text-dark shadow-lg rounded-3 p-4 p-xl-5">
+          <a
+            routerLink="/"
+            class="link-secondary link-offset-2 link-underline-opacity-0 link-underline-opacity-75-hover d-inline-flex align-items-center gap-2 mb-3 small"
+          >
+            <i class="bi bi-arrow-left"></i>
+            Volver al inicio
+          </a>
+
+          <h2 class="h3 fw-bold">Iniciar sesión</h2>
+          <p class="text-secondary small mb-3">Entra con tu cuenta para continuar.</p>
+
+          @if (mensajeError()) {
+            <div class="alert alert-danger d-flex align-items-center gap-2 small py-2" role="alert">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span>{{ mensajeError() }}</span>
+            </div>
+          }
+
+          <form [formGroup]="formulario" (ngSubmit)="iniciarSesion()" novalidate>
+            <div class="mb-3">
+              <label for="loginEmail" class="form-label small mb-1">Correo electrónico</label>
+              <input
+                id="loginEmail"
+                type="email"
+                class="form-control"
+                name="correo"
+                placeholder="cliente@correo.com"
+                autocomplete="email"
+                formControlName="correo"
+                required
+                email
+              />
+              @if (formulario.controls.correo.invalid && formulario.controls.correo.touched) {
+                <div class="form-text text-danger">Ingresa un correo válido.</div>
+              }
+            </div>
+
+            <div class="mb-3">
+              <label for="loginPassword" class="form-label small mb-1">Contraseña</label>
+              <input
+                id="loginPassword"
+                type="password"
+                class="form-control"
+                name="contrasena"
+                placeholder="Ingresa tu contraseña"
+                autocomplete="current-password"
+                formControlName="password"
+                required
+              />
+              @if (formulario.controls.password.invalid && formulario.controls.password.touched) {
+                <div class="form-text text-danger">Ingresa tu contraseña.</div>
+              }
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3 small">
+              <a routerLink="/registro" class="link-dark fw-bold text-decoration-none"
+                >Crear cuenta</a
+              >
+            </div>
+
+            <button type="submit" class="btn btn-dark w-100 py-2 py-xl-3" [disabled]="cargando()">
+              @if (cargando()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Iniciando sesión...
+              } @else {
+                <i class="bi bi-box-arrow-in-right me-2"></i>
+                Iniciar sesión
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

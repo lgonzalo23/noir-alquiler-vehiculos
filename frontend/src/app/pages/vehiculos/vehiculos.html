@@ -1,0 +1,133 @@
+<main class="vehiculos-page text-white min-vh-100 pt-5">
+  <section id="catalogo" class="container py-5" aria-labelledby="tituloCatalogo">
+    <p class="text-uppercase text-white-50 small fw-bold mb-2">Flota NOIR</p>
+    <h1 id="tituloCatalogo" class="display-6 fw-bold mb-2">Encuentra tu próximo vehículo</h1>
+    <p class="text-white-50">Consulta nuestras marcas, categorías y tarifas por día.</p>
+    <div class="row g-3 align-items-center my-4">
+      <div class="col-12 col-lg-4">
+        <label for="marcaPublica" class="visually-hidden">Buscar por marca</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input
+            id="marcaPublica"
+            name="marca"
+            [ngModel]="marca()"
+            (ngModelChange)="marca.set($event)"
+            class="form-control"
+            type="search"
+            placeholder="Buscar vehículo por marca"
+            [disabled]="cargando()"
+          />
+        </div>
+      </div>
+      <div class="col-12 col-sm-5 col-lg-3">
+        <label for="categoriaPublica" class="visually-hidden">Categoría</label>
+        <select
+          id="categoriaPublica"
+          name="categoria"
+          [ngModel]="categoria()"
+          (ngModelChange)="categoria.set($event)"
+          class="form-select"
+          [disabled]="cargando()"
+        >
+          <option value="">Todas las categorías</option>
+          @for (c of categorias(); track c.id) {
+            <option [value]="c.nombre">{{ c.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-12 col-lg text-lg-end">
+        <span class="text-white-50 small" role="status">{{
+          cargando()
+            ? 'Cargando vehículos...'
+            : error()
+              ? 'Consulta no disponible'
+              : 'Mostrando ' + vehiculosVisibles().length + ' resultados'
+        }}</span>
+      </div>
+    </div>
+    @if (errorCategorias()) {
+      <div class="alert alert-warning" role="alert">
+        No se pudieron cargar las categorías. {{ errorCategorias() }}
+        <button class="btn btn-sm btn-outline-dark" (click)="cargarCategorias()">Reintentar</button>
+      </div>
+    }
+    @if (error()) {
+      <div class="alert alert-danger" role="alert">
+        {{ error() }}
+        <button class="btn btn-sm btn-outline-danger" (click)="cargarVehiculos()">
+          Reintentar
+        </button>
+      </div>
+    }
+    @if (cargando()) {
+      <div role="status" class="py-4">
+        <span class="spinner-border spinner-border-sm me-2"></span>Cargando vehículos...
+      </div>
+    } @else {
+      <div
+        class="catalogo-scroll overflow-auto py-3"
+        tabindex="0"
+        role="region"
+        aria-label="Listado de vehículos"
+      >
+        <div class="row g-4 mx-0">
+          @for (v of vehiculosVisibles(); track v.id) {
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="card auto-card bg-white text-dark h-100 shadow border-0">
+                <img
+                  [src]="imagen(v)"
+                  [alt]="v.marca + ' ' + v.modelo"
+                  class="img-fluid card-img-top object-fit-cover"
+                  (error)="imagenFallida($event, v)"
+                />
+                <div class="card-body p-4 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h2 class="h4 fw-bold mt-3">{{ v.marca }} {{ v.modelo }}</h2>
+                    <span class="badge text-bg-dark">{{
+                      v.cantidadUnidades + (v.cantidadUnidades === 1 ? ' unidad' : ' unidades')
+                    }}</span>
+                  </div>
+                  <p class="text-secondary">
+                    {{ v.categoriaNombre || 'Sin categoría' }} · {{ v.anio }}
+                  </p>
+                  <ul class="list-unstyled text-secondary">
+                    <li><i class="bi bi-people me-2"></i>{{ v.capacidad }} pasajeros</li>
+                    <li><i class="bi bi-gear me-2"></i>{{ v.transmision }}</li>
+                  </ul>
+                  <p class="fs-4 fw-bold mb-1">
+                    S/ {{ v.precioDia | number: '1.2-2' }}
+                    <span class="fs-6 fw-normal text-secondary">/ día</span>
+                  </p>
+                  <button
+                    type="button"
+                    class="btn btn-dark w-100 mt-4"
+                    [disabled]="v.cantidadUnidades === 0"
+                    (click)="alquilar(v)"
+                  >
+                    <i class="bi bi-key me-2"></i>Alquilar
+                  </button>
+                </div>
+              </article>
+            </div>
+          } @empty {
+            @if (!error()) {
+              <div class="col-12">
+                <div class="alert alert-secondary">
+                  No se encontraron vehículos para esta búsqueda.
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+  </section>
+</main>
+@if (modeloSeleccionado(); as modelo) {
+  <app-modal-reserva
+    [modelo]="modelo"
+    (cerrado)="modeloSeleccionado.set(null)"
+    (sesionRequerida)="continuarTrasLogin(modelo)"
+  />
+}

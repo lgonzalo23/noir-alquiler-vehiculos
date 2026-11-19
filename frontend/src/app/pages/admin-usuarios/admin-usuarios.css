@@ -1,0 +1,14 @@
+.dialogo-alquiler {
+  width: min(28rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0.85rem;
+  background: var(--bs-white);
+  color: var(--bs-dark);
+}
+
+.dialogo-alquiler::backdrop {
+  background: rgba(var(--bs-black-rgb), 0.7);
+}

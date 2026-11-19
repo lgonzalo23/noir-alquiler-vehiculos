@@ -1,0 +1,152 @@
+<dialog
+  #dialogo
+  class="reserva-modal"
+  aria-labelledby="reserva-modal-titulo"
+  (cancel)="cerrar($event)"
+>
+  <header class="reserva-modal-header">
+    <h1 id="reserva-modal-titulo" class="h5 mb-0">Nueva reserva</h1>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Cerrar modal"
+      autofocus
+      [disabled]="guardando()"
+      (click)="cerrar()"
+    ></button>
+  </header>
+  <div class="reserva-modal-body">
+    @let auto = modelo();
+    <div class="reserva-distribucion">
+      <article class="vehiculo-portada">
+        <img
+          class="vehiculo-imagen"
+          [src]="auto.imagenUrl?.trim() || imagenRespaldo"
+          [alt]="auto.marca + ' ' + auto.modelo"
+          (error)="imagenFallida($event)"
+        />
+        <div class="vehiculo-datos">
+          <p class="small mb-1">{{ auto.categoriaNombre }}</p>
+          <h2 class="h4 fw-bold mb-0">{{ auto.marca }} {{ auto.modelo }}</h2>
+          <p class="mb-0">
+            <strong>S/ {{ auto.precioDia | number: '1.2-2' }}</strong>
+            <span>/ día</span>
+          </p>
+        </div>
+      </article>
+      <div class="reserva-contenido">
+        @if (error()) {
+          <div class="alert alert-danger" role="alert">{{ error() }}</div>
+        }
+        @if (reserva(); as creada) {
+          <div role="status">
+            <span class="icono-exito mb-3"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+            <h2 class="h4 fw-bold">Reserva registrada correctamente</h2>
+            <p class="text-secondary">
+              Unidad asignada: {{ creada.vehiculoPlaca }} · {{ creada.estado }}
+            </p>
+            <div class="total-reserva rounded-3 p-3 my-4">
+              <span class="d-block small text-secondary">Costo estimado</span>
+              <strong class="fs-4">S/ {{ creada.costoEstimado | number: '1.2-2' }}</strong>
+            </div>
+          </div>
+          <a routerLink="/reservas" class="btn btn-dark">Ver mis reservas</a>
+        } @else if (auto.cantidadUnidades > 0) {
+          <h2 class="h5 fw-bold mb-2">Fechas del alquiler</h2>
+          <p class="text-secondary mb-4">Selecciona las fechas para ver el costo estimado.</p>
+          <form [formGroup]="formulario" (ngSubmit)="guardar()">
+            <fieldset [disabled]="guardando()">
+              <div class="row g-3">
+                <div class="col-12 col-sm-6">
+                  <label for="fechaInicio" class="form-label fw-semibold">Fecha de inicio</label>
+                  <input
+                    id="fechaInicio"
+                    type="date"
+                    [min]="fechaMinima"
+                    formControlName="fechaInicio"
+                    class="form-control"
+                    [class.is-invalid]="
+                      formulario.controls.fechaInicio.touched &&
+                      (formulario.controls.fechaInicio.invalid ||
+                        formulario.hasError('inicioPasado'))
+                    "
+                    aria-describedby="errorFechaInicio"
+                  />
+                  <div id="errorFechaInicio" class="invalid-feedback">
+                    {{
+                      formulario.hasError('inicioPasado')
+                        ? 'La fecha de inicio debe ser hoy o posterior.'
+                        : 'Ingresa la fecha de inicio.'
+                    }}
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label for="fechaFin" class="form-label fw-semibold">Fecha de fin</label>
+                  <input
+                    id="fechaFin"
+                    type="date"
+                    [min]="fechaMinima"
+                    formControlName="fechaFin"
+                    class="form-control"
+                    [class.is-invalid]="
+                      formulario.controls.fechaFin.touched &&
+                      (formulario.controls.fechaFin.invalid ||
+                        formulario.hasError('finPasado') ||
+                        formulario.hasError('ordenFechas'))
+                    "
+                    aria-describedby="errorFechaFin"
+                  />
+                  <div id="errorFechaFin" class="invalid-feedback">
+                    {{
+                      formulario.hasError('finPasado')
+                        ? 'La fecha de fin debe ser hoy o posterior.'
+                        : formulario.hasError('ordenFechas')
+                          ? 'La fecha de fin debe ser posterior a la fecha de inicio.'
+                          : 'Ingresa la fecha de fin.'
+                    }}
+                  </div>
+                </div>
+              </div>
+              <div aria-live="polite">
+                @if (estimacion; as costo) {
+                  <div
+                    class="total-reserva d-flex flex-wrap justify-content-between align-items-center gap-2 rounded-3 p-3 mt-3"
+                  >
+                    <div>
+                      <span class="d-block fw-semibold">Costo estimado</span>
+                      <span class="small text-secondary"
+                        >{{ costo.dias }} {{ costo.dias === 1 ? 'día' : 'días' }} × S/
+                        {{ auto.precioDia | number: '1.2-2' }}</span
+                      >
+                    </div>
+                    <strong>S/ {{ costo.total | number: '1.2-2' }}</strong>
+                  </div>
+                }
+              </div>
+              <div class="d-grid d-sm-flex justify-content-sm-end gap-2 mt-4 pt-3 border-top">
+                @if (!guardando()) {
+                  <button type="button" class="btn btn-outline-secondary" (click)="cerrar()">
+                    Cancelar
+                  </button>
+                }
+                <button type="submit" class="btn btn-dark px-4">
+                  @if (guardando()) {
+                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span
+                    >Registrando…
+                  } @else {
+                    Registrar reserva<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+                  }
+                </button>
+              </div>
+            </fieldset>
+          </form>
+        } @else {
+          <p class="alert alert-secondary">Este modelo no tiene unidades.</p>
+          <button type="button" class="btn btn-dark" (click)="cerrar()">
+            Elegir otro vehículo
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</dialog>

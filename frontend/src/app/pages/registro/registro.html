@@ -1,0 +1,224 @@
+<main class="registro-page acceso-page text-white d-flex align-items-center min-vh-100">
+  <section class="container py-4">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-12 col-lg-7">
+        <h1 class="display-4 fw-bold lh-1">Crea tu cuenta y prepara tu próximo alquiler.</h1>
+        <p class="fs-6 text-white-50 my-3">
+          Registra tus datos para consultar tu perfil, conocer nuestra flota y preparar tu próximo
+          recorrido con NOIR.
+        </p>
+
+        <div class="d-grid gap-2">
+          <div class="d-flex align-items-center gap-3">
+            <i
+              class="bi bi-person-check d-inline-flex align-items-center justify-content-center bg-white text-dark rounded-3 fs-5 p-2"
+            ></i>
+            <span>Tu perfil en un solo lugar</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <i
+              class="bi bi-credit-card d-inline-flex align-items-center justify-content-center bg-white text-dark rounded-3 fs-5 p-2"
+            ></i>
+            <span>Datos básicos centralizados</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <i
+              class="bi bi-headset d-inline-flex align-items-center justify-content-center bg-white text-dark rounded-3 fs-5 p-2"
+            ></i>
+            <span>Acceso al catálogo NOIR</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5">
+        <div class="bg-white text-dark shadow-lg rounded-3 p-4 p-xl-5">
+          <a
+            routerLink="/"
+            class="link-secondary link-offset-2 link-underline-opacity-0 link-underline-opacity-75-hover d-inline-flex align-items-center gap-2 mb-3 small"
+          >
+            <i class="bi bi-arrow-left"></i>
+            Volver al inicio
+          </a>
+
+          <h2 class="h3 fw-bold">Crear cuenta</h2>
+          <p class="text-secondary small mb-3">Completa tus datos para empezar.</p>
+
+          @if (mensajeError()) {
+            <div class="alert alert-danger d-flex align-items-center gap-2 small py-2" role="alert">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span>{{ mensajeError() }}</span>
+            </div>
+          }
+
+          @if (mensajeExito()) {
+            <div
+              class="alert alert-success d-flex align-items-center gap-2 small py-2"
+              role="alert"
+            >
+              <i class="bi bi-check-circle-fill"></i>
+              <span>{{ mensajeExito() }}</span>
+            </div>
+          }
+
+          <form [formGroup]="formulario" (ngSubmit)="registrar()" novalidate>
+            <div class="row g-2 g-xl-3">
+              <div class="col-12 col-md-6">
+                <label for="registroNombres" class="form-label small mb-1">Nombres</label>
+                <input
+                  id="registroNombres"
+                  type="text"
+                  class="form-control"
+                  name="nombres"
+                  placeholder="Ej. Luis"
+                  autocomplete="given-name"
+                  formControlName="nombres"
+                  required
+                />
+                @if (formulario.controls.nombres.invalid && formulario.controls.nombres.touched) {
+                  <div class="form-text text-danger small">Ingresa tus nombres.</div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="registroApellidos" class="form-label small mb-1">Apellidos</label>
+                <input
+                  id="registroApellidos"
+                  type="text"
+                  class="form-control"
+                  name="apellidos"
+                  placeholder="Ej. García"
+                  autocomplete="family-name"
+                  formControlName="apellidos"
+                  required
+                />
+                @if (
+                  formulario.controls.apellidos.invalid && formulario.controls.apellidos.touched
+                ) {
+                  <div class="form-text text-danger small">Ingresa tus apellidos.</div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="registroDni" class="form-label small mb-1">DNI</label>
+                <input
+                  id="registroDni"
+                  type="text"
+                  class="form-control"
+                  name="dni"
+                  placeholder="8 dígitos"
+                  autocomplete="off"
+                  inputmode="numeric"
+                  maxlength="8"
+                  formControlName="dni"
+                  required
+                />
+                @if (formulario.controls.dni.invalid && formulario.controls.dni.touched) {
+                  <div class="form-text text-danger small">{{ mensajeDniInvalido }}</div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="registroTelefono" class="form-label small mb-1">Teléfono</label>
+                <input
+                  id="registroTelefono"
+                  type="tel"
+                  class="form-control"
+                  name="telefono"
+                  placeholder="9 dígitos"
+                  autocomplete="tel"
+                  inputmode="numeric"
+                  maxlength="9"
+                  formControlName="telefono"
+                  required
+                />
+                @if (formulario.controls.telefono.invalid && formulario.controls.telefono.touched) {
+                  <div class="form-text text-danger small">{{ mensajeTelefonoInvalido }}</div>
+                }
+              </div>
+
+              <div class="col-12">
+                <label for="registroEmail" class="form-label small mb-1">Correo electrónico</label>
+                <input
+                  id="registroEmail"
+                  type="email"
+                  class="form-control"
+                  name="correo"
+                  placeholder="cliente@correo.com"
+                  autocomplete="email"
+                  formControlName="correo"
+                  required
+                  email
+                />
+                @if (formulario.controls.correo.invalid && formulario.controls.correo.touched) {
+                  <div class="form-text text-danger small">Ingresa un correo válido.</div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="registroPassword" class="form-label small mb-1">Contraseña</label>
+                <input
+                  id="registroPassword"
+                  type="password"
+                  class="form-control"
+                  name="contrasena"
+                  placeholder="Ej. Noir123*"
+                  autocomplete="new-password"
+                  formControlName="password"
+                  required
+                  minlength="8"
+                />
+                @if (formulario.controls.password.invalid && formulario.controls.password.touched) {
+                  <div class="form-text text-danger small">{{ mensajePoliticaContrasena }}</div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="registroConfirmarPassword" class="form-label small mb-1"
+                  >Confirmar contraseña</label
+                >
+                <input
+                  id="registroConfirmarPassword"
+                  type="password"
+                  class="form-control"
+                  name="confirmarContrasena"
+                  placeholder="Repite clave"
+                  autocomplete="new-password"
+                  formControlName="confirmarPassword"
+                  required
+                />
+                @if (
+                  formulario.controls.confirmarPassword.touched &&
+                  (formulario.controls.confirmarPassword.invalid ||
+                    formulario.hasError('noCoinciden'))
+                ) {
+                  <div class="form-text text-danger small">Las contraseñas deben coincidir.</div>
+                }
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-dark w-100 mt-3 mb-3 py-2 py-xl-3"
+              [disabled]="cargando() || !!mensajeExito()"
+            >
+              @if (cargando()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Creando cuenta...
+              } @else {
+                <i class="bi bi-person-plus me-2"></i>
+                Registrarme
+              }
+            </button>
+
+            <p class="text-secondary small mb-0">
+              ¿Ya tienes cuenta?
+              <a routerLink="/login" class="link-dark fw-bold text-decoration-none"
+                >Iniciar sesión</a
+              >
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

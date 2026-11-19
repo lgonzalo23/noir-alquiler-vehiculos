@@ -1,0 +1,191 @@
+.perfil-page {
+  display: grid;
+  align-items: center;
+}
+
+.perfil-contenido {
+  width: 100%;
+  max-width: 62rem;
+  padding-top: 7rem;
+  padding-bottom: 3rem;
+}
+
+.perfil-tarjeta {
+  --perfil-margen: clamp(1rem, 4vw, 2.5rem);
+  --bs-card-border-radius: 0.95rem;
+  overflow: hidden;
+}
+
+.perfil-identidad,
+.perfil-cuerpo {
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+.perfil-pie,
+.perfil-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.perfil-cabecera {
+  display: grid;
+}
+
+.perfil-identidad {
+  min-width: 0;
+  padding-block: clamp(1.5rem, 5vw, 3rem);
+}
+
+.perfil-identidad .btn {
+  margin-top: 1.25rem;
+}
+
+.perfil-imagen {
+  position: relative;
+  min-height: 10rem;
+  overflow: hidden;
+  background: var(--bs-dark);
+}
+
+.perfil-imagen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 64%;
+}
+
+.perfil-nombre {
+  margin: 0.45rem 0 0;
+  font-size: clamp(1.75rem, 5vw, 3.15rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.perfil-aviso {
+  margin: 1rem clamp(1rem, 4vw, 1.65rem) 0;
+}
+
+.datos-lista {
+  display: grid;
+  margin: 0;
+  padding: clamp(0.3rem, 1.5vw, 1rem) var(--perfil-margen);
+  border-top: 1px solid var(--bs-border-color);
+  background: var(--bs-light);
+}
+
+.datos-lista > div {
+  display: grid;
+  align-items: center;
+  gap: 0.15rem 0.65rem;
+  min-width: 0;
+  padding: clamp(0.9rem, 2vw, 1.35rem) 0;
+}
+
+.datos-lista > div + div {
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.datos-lista dt {
+  color: var(--bs-secondary);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.datos-lista dd {
+  font-size: 1.075rem;
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.perfil-pie,
+.perfil-enlaces {
+  justify-content: flex-start;
+}
+
+.perfil-pie {
+  margin-top: 1rem;
+}
+
+.perfil-accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.35rem;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .perfil-cabecera {
+    grid-template-columns:
+      calc(var(--perfil-margen) + (100% - 2 * var(--perfil-margen)) * 1.65 / 3.5)
+      minmax(0, 1fr);
+  }
+
+  .datos-lista {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  }
+
+  .datos-lista > div + div {
+    border-top: 0;
+    border-inline-start: 1px solid var(--bs-border-color);
+    padding-inline-start: 0.8rem;
+  }
+
+  .datos-lista > div:not(:last-child) {
+    padding-inline-end: 0.8rem;
+  }
+}
+
+.perfil-enlaces .perfil-accion {
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-hover-color: var(--bs-white);
+  --bs-btn-hover-border-color: var(--bs-white);
+}
+
+.perfil-salir {
+  margin-inline-start: auto;
+}
+
+.perfil-editor {
+  width: min(38rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.75rem;
+  background: var(--bs-white);
+  color: var(--bs-dark);
+}
+
+.perfil-editor::backdrop {
+  background: rgba(var(--bs-black-rgb), 0.7);
+}
+
+.editor-cabecera,
+.editor-cuerpo {
+  padding: clamp(1rem, 4vw, 1.5rem);
+}
+
+.editor-cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  background: var(--bs-white);
+}

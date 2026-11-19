@@ -1,0 +1,231 @@
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bs-black);
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+section {
+  scroll-margin-top: 76px;
+}
+
+.navbar-noir {
+  background-color: transparent;
+  padding: 1.25rem 0;
+  transition: all 0.3s ease;
+}
+
+.navbar-noir.scrolled,
+.navbar-noir .navbar-collapse.show {
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.3);
+  padding: 0.75rem 0;
+}
+
+.navbar-noir .navbar-collapse.show {
+  background-color: var(--bs-black);
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+
+.navbar-logo {
+  height: 2rem;
+  width: 2rem;
+  object-fit: contain;
+}
+
+.navbar-noir .nav-link {
+  position: relative;
+}
+
+.navbar-noir .nav-link::after {
+  background: var(--bs-white);
+  bottom: 0;
+  content: '';
+  height: 2px;
+  left: 0;
+  position: absolute;
+  transition: width 0.3s ease;
+  width: 0;
+}
+
+.navbar-noir .nav-link:hover::after {
+  width: 100%;
+}
+
+.noir-user-menu {
+  background-color: rgba(10, 10, 10, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.noir-user-menu .dropdown-item:hover,
+.noir-user-menu .dropdown-item:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.noir-user-menu .dropdown-divider {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+.hero-noir {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.65)),
+    url('/imagenes/hero-background.jpg') center / cover no-repeat;
+}
+
+.auto-card {
+  transition: transform 0.4s ease;
+}
+
+.auto-card:hover {
+  transform: translateY(-10px);
+}
+
+.hover-lift-sm,
+.hover-slide,
+.hover-icon .requisitos-icon {
+  transition: transform 0.35s ease;
+}
+
+.hover-lift-sm:hover {
+  transform: translateY(-6px);
+}
+
+.hover-slide:hover {
+  transform: translateX(0.5rem);
+}
+
+.hover-icon:hover .requisitos-icon {
+  transform: scale(1.08);
+}
+
+.auto-card img {
+  height: 220px;
+}
+
+.service-img {
+  max-height: 520px;
+}
+
+.step-number {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.process-img {
+  max-height: 280px;
+}
+
+.requisitos-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.3rem;
+}
+
+.requisitos-img {
+  min-height: 280px;
+}
+
+.acceso-page {
+  padding-top: 5.5rem;
+}
+
+.login-page {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.72)),
+    url('/imagenes/login-noir.jpg') center / cover no-repeat;
+}
+
+.registro-page {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.74)),
+    url('/imagenes/registro-noir.jpg') center / cover no-repeat;
+}
+
+.perfil-page {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.68), rgba(0, 0, 0, 0.6)),
+    url('/imagenes/Cliente-fondo.jpg') center / cover no-repeat;
+}
+
+.perfil-card,
+.admin-stat-card,
+.admin-table-card {
+  background-color: rgba(255, 255, 255, 0.96);
+}
+
+.admin-page {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.62)),
+    url('/imagenes/Admin-fondo.jpg') center / cover no-repeat;
+  background-attachment: fixed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .navbar-noir,
+  .navbar-noir .nav-link::after,
+  .auto-card,
+  .hover-lift-sm,
+  .hover-slide,
+  .hover-icon .requisitos-icon {
+    transition: none;
+  }
+  .auto-card:hover,
+  .hover-lift-sm:hover,
+  .hover-slide:hover,
+  .hover-icon:hover .requisitos-icon {
+    transform: none;
+  }
+}
+.catalogo-scroll,
+.tabla-admin-scroll {
+  scrollbar-width: auto;
+  scrollbar-color: rgba(140, 140, 140, 0.55) transparent;
+}
+
+.catalogo-scroll::-webkit-scrollbar,
+.tabla-admin-scroll::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.catalogo-scroll::-webkit-scrollbar-track,
+.tabla-admin-scroll::-webkit-scrollbar-track,
+.catalogo-scroll::-webkit-scrollbar-corner,
+.tabla-admin-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.catalogo-scroll::-webkit-scrollbar-thumb,
+.tabla-admin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(140, 140, 140, 0.55);
+  border-radius: 8px;
+}
+
+.tabla-admin-scroll {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.vehiculos-page {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.85)),
+    url('/imagenes/vehiculos-noir.jpg') center / cover no-repeat;
+}
+
+.catalogo-scroll {
+  max-height: 680px;
+}

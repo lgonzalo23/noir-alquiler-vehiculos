@@ -1,0 +1,1104 @@
+<main class="admin-page min-vh-100 text-white pt-5">
+  <section class="container py-5">
+    <div
+      class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4"
+    >
+      <div>
+        <p class="text-uppercase text-white-50 fw-bold small mb-2">Administración</p>
+        <h1 class="display-6 fw-bold mb-2">Gestión de {{ etiquetas[area] }}</h1>
+      </div>
+      @if (area !== 'reservas' && area !== 'alquileres') {
+        <button
+          type="button"
+          class="btn btn-light"
+          [disabled]="guardando() || cargando()"
+          (click)="nuevo()"
+        >
+          <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{{ altas[area] }}
+        </button>
+      }
+    </div>
+    <div class="d-flex flex-wrap gap-2 mb-4" aria-label="Áreas administrativas">
+      @for (opcion of areas; track opcion) {
+        <button
+          type="button"
+          class="btn"
+          [class.btn-light]="area === opcion"
+          [class.btn-outline-light]="area !== opcion"
+          [attr.aria-pressed]="area === opcion"
+          [disabled]="cargando() || guardando()"
+          (click)="cambiarArea(opcion)"
+        >
+          {{ etiquetas[opcion] }}
+        </button>
+      }
+    </div>
+    @if (error() && !formularioAbierto && !operacionAlquiler()) {
+      <div class="alert alert-danger" role="alert">{{ error() }}</div>
+    }
+    @if (exito()) {
+      <div class="alert alert-success" role="status">{{ exito() }}</div>
+    }
+    <div class="row g-4 mb-4">
+      @for (dato of estadisticas(); track dato.nombre) {
+        <div class="col-12 col-md-4">
+          <div class="card admin-stat-card border-0 shadow h-100 text-dark">
+            <div class="card-body p-4">
+              <p class="text-secondary small mb-1">{{ dato.nombre }}</p>
+              <p class="h3 fw-bold mb-0">{{ dato.valor }}</p>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+    <div class="card admin-table-card border-0 shadow-lg text-dark">
+      <div class="card-body p-4">
+        <div class="row g-3 align-items-center mb-4">
+          <div class="col-12 col-lg-4">
+            <label for="buscarRegistro" class="visually-hidden">{{
+              area === 'usuarios'
+                ? 'Buscar por correo'
+                : area === 'categorias'
+                  ? 'Buscar categoría'
+                  : area === 'reservas' || area === 'alquileres'
+                    ? 'Buscar por cliente, modelo o placa'
+                    : 'Buscar por marca'
+            }}</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+              @if (area === 'usuarios') {
+                <input
+                  id="buscarRegistro"
+                  type="search"
+                  name="correoFiltro"
+                  class="form-control"
+                  placeholder="Buscar usuario por correo"
+                  [ngModel]="correo()"
+                  (ngModelChange)="correo.set($event)"
+                />
+              } @else if (area === 'categorias') {
+                <input
+                  id="buscarRegistro"
+                  type="search"
+                  name="nombreFiltro"
+                  class="form-control"
+                  placeholder="Buscar categoría"
+                  [ngModel]="nombre()"
+                  (ngModelChange)="nombre.set($event)"
+                />
+              } @else if (area === 'reservas' || area === 'alquileres') {
+                <input
+                  id="buscarRegistro"
+                  type="search"
+                  name="busquedaMovimiento"
+                  class="form-control"
+                  placeholder="Buscar por cliente, modelo o placa"
+                  [ngModel]="busquedaMovimiento()"
+                  (ngModelChange)="busquedaMovimiento.set($event)"
+                />
+              } @else {
+                <input
+                  id="buscarRegistro"
+                  type="search"
+                  name="marcaFiltro"
+                  class="form-control"
+                  placeholder="Buscar vehículo por marca"
+                  [ngModel]="marca()"
+                  (ngModelChange)="marca.set($event)"
+                />
+              }
+            </div>
+          </div>
+          @if (area === 'usuarios') {
+            <div class="col-12 col-sm-5 col-lg-2">
+              <label for="buscarRol" class="visually-hidden">Rol</label>
+              <select
+                id="buscarRol"
+                class="form-select"
+                name="rolFiltro"
+                [ngModel]="rol()"
+                (ngModelChange)="rol.set($event)"
+              >
+                <option value="">Todos los roles</option>
+                <option>USER</option>
+                <option>ADMIN</option>
+              </select>
+            </div>
+          } @else if (area === 'modelos') {
+            <div class="col-12 col-sm-5 col-lg-2">
+              <label for="buscarCategoria" class="visually-hidden">Categoría</label>
+              <select
+                id="buscarCategoria"
+                class="form-select"
+                name="categoriaFiltro"
+                [ngModel]="categoriaFiltro()"
+                (ngModelChange)="categoriaFiltro.set($event)"
+              >
+                <option value="">Todas las categorías</option>
+                @for (c of opcionesCategoria(); track c.id) {
+                  <option [value]="c.nombre">{{ c.nombre }}</option>
+                }
+              </select>
+            </div>
+          } @else if (area === 'reservas' || area === 'alquileres') {
+            <div class="col-12 col-sm-5 col-lg-2">
+              <label for="estadoMovimiento" class="visually-hidden">Estado</label>
+              <select
+                id="estadoMovimiento"
+                class="form-select"
+                name="estadoMovimiento"
+                [ngModel]="estadoMovimiento()"
+                (ngModelChange)="estadoMovimiento.set($event)"
+              >
+                <option value="">Todos los estados</option>
+                @for (estado of estadosMovimiento(); track estado) {
+                  <option [value]="estado">{{ estado }}</option>
+                }
+              </select>
+            </div>
+          }
+          <div class="col-12 col-lg text-lg-end">
+            <span class="text-secondary small" role="status">{{
+              cargando() ? 'Cargando registros...' : 'Mostrando ' + cantidad() + ' resultados'
+            }}</span>
+          </div>
+        </div>
+        @if (cargando()) {
+          <div class="text-center py-5" role="status">
+            <span class="spinner-border text-dark"></span>
+            <p class="text-secondary mt-3 mb-0">Cargando registros...</p>
+          </div>
+        } @else {
+          <div
+            class="table-responsive tabla-admin-scroll"
+            tabindex="0"
+            role="region"
+            [attr.aria-label]="'Listado de ' + area"
+          >
+            <table class="table table-hover align-middle mb-0">
+              <caption class="visually-hidden">
+                Registros de
+                {{
+                  area
+                }}
+              </caption>
+              @if (area === 'usuarios') {
+                <thead class="table-dark sticky-top">
+                  <tr>
+                    <th scope="col">Usuario</th>
+                    <th scope="col">DNI</th>
+                    <th scope="col">Teléfono</th>
+                    <th scope="col">Correo</th>
+                    <th scope="col">Rol</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (u of usuariosVisibles(); track u.id) {
+                    <tr>
+                      <td class="fw-semibold">{{ u.nombres }} {{ u.apellidos }}</td>
+                      <td>{{ u.dni }}</td>
+                      <td>{{ u.telefono }}</td>
+                      <td>{{ u.correo }}</td>
+                      <td>
+                        <span
+                          class="badge"
+                          [class.text-bg-dark]="u.rol === 'ADMIN'"
+                          [class.text-bg-secondary]="u.rol === 'USER'"
+                          >{{ u.rol }}</span
+                        >
+                      </td>
+                      <td>
+                        <span
+                          class="badge"
+                          [class.text-bg-success]="u.estado"
+                          [class.text-bg-danger]="!u.estado"
+                          >{{ u.estado ? 'Activo' : 'Inactivo' }}</span
+                        >
+                      </td>
+                      <td>
+                        <div class="d-flex justify-content-end gap-2 text-nowrap">
+                          <button
+                            class="btn btn-sm btn-outline-dark"
+                            [disabled]="guardando()"
+                            (click)="editarUsuario(u)"
+                          >
+                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Editar
+                          </button>
+                          <button
+                            class="btn btn-sm btn-outline-danger"
+                            [disabled]="guardando()"
+                            (click)="eliminar(u.id, u.correo)"
+                          >
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="7" class="text-center py-4">
+                        No hay usuarios para esta búsqueda.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              } @else if (area === 'categorias') {
+                <thead class="table-dark sticky-top">
+                  <tr>
+                    <th scope="col">Categoría</th>
+                    <th scope="col">Descripción</th>
+                    <th scope="col" class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (c of categoriasVisibles(); track c.id) {
+                    <tr>
+                      <td class="fw-semibold">{{ c.nombre }}</td>
+                      <td>{{ c.descripcion }}</td>
+                      <td>
+                        <div class="d-flex justify-content-end gap-2 text-nowrap">
+                          <button
+                            class="btn btn-sm btn-outline-dark"
+                            [disabled]="guardando()"
+                            (click)="editarCategoria(c)"
+                          >
+                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Editar
+                          </button>
+                          <button
+                            class="btn btn-sm btn-outline-danger"
+                            [disabled]="guardando()"
+                            (click)="eliminar(c.id!, c.nombre)"
+                          >
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="3" class="text-center py-4">
+                        No hay categorías para esta búsqueda.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              } @else if (area === 'modelos') {
+                <thead class="table-dark sticky-top">
+                  <tr>
+                    <th scope="col">Modelo</th>
+                    <th scope="col">Año</th>
+                    <th scope="col">Categoría</th>
+                    <th scope="col">Precio/día</th>
+                    <th scope="col">Unidades</th>
+                    <th scope="col" class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (m of modelosVisibles(); track m.id) {
+                    <tr>
+                      <td class="fw-semibold">
+                        <div class="d-flex align-items-center gap-2">
+                          <img
+                            [src]="m.imagenUrl || '/imagenes/auto-compacto.jpg'"
+                            alt=""
+                            width="64"
+                            height="48"
+                            class="rounded object-fit-cover"
+                            (error)="imagenFallida($event)"
+                          />{{ m.marca }} {{ m.modelo }}
+                        </div>
+                      </td>
+                      <td>{{ m.anio }}</td>
+                      <td>{{ m.categoriaNombre }}</td>
+                      <td class="text-nowrap">S/ {{ m.precioDia | number: '1.2-2' }}</td>
+                      <td>{{ m.cantidadUnidades }}</td>
+                      <td>
+                        <div class="d-flex justify-content-end gap-2 text-nowrap">
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-dark"
+                            [disabled]="guardando()"
+                            (click)="editarModelo(m)"
+                          >
+                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Editar
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            [disabled]="guardando()"
+                            (click)="eliminar(m.id, m.marca + ' ' + m.modelo)"
+                          >
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="6" class="text-center py-4">
+                        No hay modelos para esta búsqueda.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              } @else if (area === 'vehiculos') {
+                <thead class="table-dark sticky-top">
+                  <tr>
+                    <th scope="col">Placa</th>
+                    <th scope="col">Modelo</th>
+                    <th scope="col">Estado físico</th>
+                    <th scope="col" class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (v of vehiculosVisibles(); track v.id) {
+                    <tr>
+                      <td class="fw-semibold">{{ v.placa }}</td>
+                      <td>{{ v.marca }} {{ v.modelo }}</td>
+                      <td>
+                        <span
+                          class="badge"
+                          [class.text-bg-success]="v.estado === 'DISPONIBLE'"
+                          [class.text-bg-secondary]="v.estado === 'ALQUILADO'"
+                          >{{ v.estado }}</span
+                        >
+                      </td>
+                      <td>
+                        <div class="d-flex justify-content-end gap-2 text-nowrap">
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-dark"
+                            [disabled]="guardando()"
+                            (click)="editarVehiculo(v)"
+                          >
+                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Editar
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            [disabled]="guardando()"
+                            (click)="eliminar(v.id, v.placa)"
+                          >
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="4" class="text-center py-4">
+                        No hay unidades para esta búsqueda.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              } @else if (area === 'reservas') {
+                <thead class="table-dark sticky-top">
+                  <tr>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Modelo</th>
+                    <th scope="col">Placa</th>
+                    <th scope="col">Recogida</th>
+                    <th scope="col">Devolución</th>
+                    <th scope="col">Costo estimado</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of reservasVisibles(); track r.id) {
+                    <tr>
+                      <td>{{ r.usuarioNombre }}</td>
+                      <td>{{ r.vehiculoMarca }} {{ r.vehiculoModelo }}</td>
+                      <td>{{ r.vehiculoPlaca }}</td>
+                      <td>{{ r.fechaInicio | date: 'dd/MM/yyyy' }}</td>
+                      <td>{{ r.fechaFin | date: 'dd/MM/yyyy' }}</td>
+                      <td class="text-nowrap">S/ {{ r.costoEstimado | number: '1.2-2' }}</td>
+                      <td>
+                        <span
+                          class="badge"
+                          [class.text-bg-warning]="r.estado === 'PENDIENTE'"
+                          [class.text-bg-success]="r.estado === 'CONFIRMADA'"
+                          [class.text-bg-secondary]="r.estado === 'CANCELADA'"
+                          [class.text-bg-dark]="r.estado === 'VENCIDA'"
+                          >{{ r.estado }}</span
+                        >
+                      </td>
+                      <td>
+                        <div class="d-flex justify-content-end gap-2 text-nowrap">
+                          @if (r.estado === 'PENDIENTE') {
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-dark"
+                              [disabled]="guardando()"
+                              (click)="gestionarReserva(r, 'confirmar')"
+                            >
+                              <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Confirmar
+                            </button>
+                          }
+                          @if (r.estado === 'CONFIRMADA' && !tieneAlquiler(r.id)) {
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-dark text-nowrap"
+                              [disabled]="guardando() || !puedeRegistrarEntrega(r)"
+                              (click)="registrarEntrega(r)"
+                            >
+                              <i class="bi bi-key me-1" aria-hidden="true"></i>Registrar entrega
+                            </button>
+                          }
+                          @if (
+                            (r.estado === 'PENDIENTE' || r.estado === 'CONFIRMADA') &&
+                            !tieneAlquiler(r.id)
+                          ) {
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-danger"
+                              [disabled]="guardando()"
+                              (click)="gestionarReserva(r, 'cancelar')"
+                            >
+                              <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancelar
+                            </button>
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="8" class="text-center py-4">
+                        No hay reservas para esta búsqueda.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              } @else {
+                <thead class="table-dark sticky-top">
+                  <tr>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Vehículo</th>
+                    <th scope="col">Placa</th>
+                    <th scope="col">Entrega</th>
+                    <th scope="col">Devolución</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (a of alquileresVisibles(); track a.id) {
+                    <tr>
+                      <td>{{ a.usuarioNombre }}</td>
+                      <td>{{ a.vehiculoMarca }} {{ a.vehiculoModelo }}</td>
+                      <td>{{ placaAlquiler(a.reservaId) }}</td>
+                      <td>{{ a.fechaEntrega | date: 'dd/MM/yyyy' }}</td>
+                      <td>{{ (a.fechaDevolucion | date: 'dd/MM/yyyy') || '—' }}</td>
+                      <td>
+                        @let atrasado = alquilerAtrasado(a);
+                        <span
+                          class="badge"
+                          [class.text-bg-warning]="atrasado"
+                          [class.text-bg-dark]="a.estado === 'ACTIVO' && !atrasado"
+                          [class.text-bg-secondary]="a.estado === 'FINALIZADO'"
+                          >{{
+                            atrasado ? 'Atrasado' : a.estado === 'ACTIVO' ? 'Activo' : 'Finalizado'
+                          }}</span
+                        >
+                      </td>
+                      <td class="text-end">
+                        @if (a.estado === 'ACTIVO') {
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-dark text-nowrap"
+                            [disabled]="guardando()"
+                            (click)="registrarDevolucion(a)"
+                          >
+                            <i class="bi bi-box-arrow-in-left me-1" aria-hidden="true"></i>Registrar
+                            devolución
+                          </button>
+                        }
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="7" class="text-center py-4">
+                        No hay alquileres para esta búsqueda.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              }
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (formularioAbierto) {
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloFormulario"
+    >
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header bg-dark text-white">
+            <div>
+              <h2 id="tituloFormulario" class="modal-title h5 fw-bold">
+                {{ editandoId === null ? 'Crear' : 'Editar' }}
+                {{ etiquetas[area] }}
+              </h2>
+              <p class="text-white-50 mb-0 small">Datos del registro NOIR</p>
+            </div>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              aria-label="Cerrar"
+              [disabled]="guardando()"
+              (click)="cancelar()"
+            ></button>
+          </div>
+          <form
+            [formGroup]="formulario"
+            (ngSubmit)="guardar()"
+            class="text-dark overflow-auto"
+            novalidate
+          >
+            <fieldset class="modal-body p-4" [disabled]="guardando() || cargando()">
+              @if (error()) {
+                <div class="alert alert-danger" role="alert">{{ error() }}</div>
+              }
+              <div class="row g-3">
+                @if (area === 'usuarios') {
+                  <div class="col-12 col-md-6">
+                    <label for="usuarionombres" class="form-label">Nombres</label>
+                    <input
+                      id="usuarionombres"
+                      class="form-control"
+                      type="text"
+                      name="nombres"
+                      formControlName="nombres"
+                      required
+                      pattern=".*\S.*"
+                    />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="usuarioapellidos" class="form-label">Apellidos</label>
+                    <input
+                      id="usuarioapellidos"
+                      class="form-control"
+                      type="text"
+                      name="apellidos"
+                      formControlName="apellidos"
+                      required
+                      pattern=".*\S.*"
+                    />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="usuariodni" class="form-label">DNI (8 dígitos)</label>
+                    <input
+                      id="usuariodni"
+                      class="form-control"
+                      type="text"
+                      name="dni"
+                      formControlName="dni"
+                      required
+                      pattern="[0-9]{8}"
+                      maxlength="8"
+                      inputmode="numeric"
+                    />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="usuariotelefono" class="form-label">Teléfono (9 dígitos)</label>
+                    <input
+                      id="usuariotelefono"
+                      class="form-control"
+                      type="tel"
+                      name="telefono"
+                      formControlName="telefono"
+                      required
+                      pattern="[0-9]{9}"
+                      maxlength="9"
+                    />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="usuariocorreo" class="form-label">Correo</label>
+                    <input
+                      id="usuariocorreo"
+                      class="form-control"
+                      type="email"
+                      name="correo"
+                      formControlName="correo"
+                      required
+                      email
+                    />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="usuariopassword" class="form-label">Contraseña</label>
+                    <input
+                      id="usuariopassword"
+                      class="form-control"
+                      type="password"
+                      name="password"
+                      formControlName="password"
+                      autocomplete="new-password"
+                    />
+                  </div>
+                  <div class="col-12">
+                    <p class="small text-secondary">
+                      Al editar, deja la contraseña vacía para conservarla. Si modificas tu propia
+                      cuenta, deberás iniciar sesión nuevamente.
+                    </p>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="usuarioRol" class="form-label">Rol</label>
+                    <select
+                      id="usuarioRol"
+                      class="form-select"
+                      name="rol"
+                      formControlName="rol"
+                      required
+                    >
+                      <option>USER</option>
+                      <option>ADMIN</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="usuarioEstado" class="form-label">Estado</label>
+                    <select
+                      id="usuarioEstado"
+                      class="form-select"
+                      name="estado"
+                      formControlName="estado"
+                    >
+                      <option [ngValue]="true">Activo</option>
+                      <option [ngValue]="false">Inactivo</option>
+                    </select>
+                  </div>
+                } @else if (area === 'categorias') {
+                  <div class="col-12 col-md-6">
+                    <label for="categoriaNombre" class="form-label">Nombre</label>
+                    <input
+                      id="categoriaNombre"
+                      [class.is-invalid]="
+                        categoriaForm.controls.nombre.touched &&
+                        categoriaForm.controls.nombre.invalid
+                      "
+                      [attr.aria-describedby]="
+                        categoriaForm.controls.nombre.touched &&
+                        categoriaForm.controls.nombre.invalid
+                          ? 'categoriaNombreError'
+                          : null
+                      "
+                      name="nombre"
+                      class="form-control"
+                      formControlName="nombre"
+                      required
+                      pattern=".*\S.*"
+                    />
+                    @if (
+                      categoriaForm.controls.nombre.touched && categoriaForm.controls.nombre.invalid
+                    ) {
+                      <div class="invalid-feedback d-block" id="categoriaNombreError">
+                        Ingresa el nombre de la categoría.
+                      </div>
+                    }
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="categoriaDescripcion" class="form-label">Descripción</label>
+                    <textarea
+                      id="categoriaDescripcion"
+                      [class.is-invalid]="
+                        categoriaForm.controls.descripcion.touched &&
+                        categoriaForm.controls.descripcion.invalid
+                      "
+                      [attr.aria-describedby]="
+                        categoriaForm.controls.descripcion.touched &&
+                        categoriaForm.controls.descripcion.invalid
+                          ? 'categoriaDescripcionError'
+                          : null
+                      "
+                      name="descripcion"
+                      class="form-control"
+                      formControlName="descripcion"
+                      required
+                      pattern=".*\S.*"
+                    ></textarea>
+                    @if (
+                      categoriaForm.controls.descripcion.touched &&
+                      categoriaForm.controls.descripcion.invalid
+                    ) {
+                      <div class="invalid-feedback d-block" id="categoriaDescripcionError">
+                        Ingresa una descripción.
+                      </div>
+                    }
+                  </div>
+                } @else if (area === 'modelos') {
+                  <div class="col-12 col-md-6">
+                    <label for="vehiculomarca" class="form-label">Marca</label>
+                    <input
+                      id="vehiculomarca"
+                      [class.is-invalid]="
+                        modeloForm.controls.marca.touched && modeloForm.controls.marca.invalid
+                      "
+                      [attr.aria-describedby]="
+                        modeloForm.controls.marca.touched && modeloForm.controls.marca.invalid
+                          ? 'vehiculomarcaError'
+                          : null
+                      "
+                      name="marca"
+                      type="text"
+                      class="form-control"
+                      formControlName="marca"
+                      required
+                      pattern=".*\S.*"
+                    />
+                    @if (modeloForm.controls.marca.touched && modeloForm.controls.marca.invalid) {
+                      <div class="invalid-feedback d-block" id="vehiculomarcaError">
+                        Ingresa la marca.
+                      </div>
+                    }
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="vehiculomodelo" class="form-label">Modelo</label>
+                    <input
+                      id="vehiculomodelo"
+                      [class.is-invalid]="
+                        modeloForm.controls.modelo.touched && modeloForm.controls.modelo.invalid
+                      "
+                      [attr.aria-describedby]="
+                        modeloForm.controls.modelo.touched && modeloForm.controls.modelo.invalid
+                          ? 'vehiculomodeloError'
+                          : null
+                      "
+                      name="modelo"
+                      type="text"
+                      class="form-control"
+                      formControlName="modelo"
+                      required
+                      pattern=".*\S.*"
+                    />
+                    @if (modeloForm.controls.modelo.touched && modeloForm.controls.modelo.invalid) {
+                      <div class="invalid-feedback d-block" id="vehiculomodeloError">
+                        Ingresa el nombre del modelo.
+                      </div>
+                    }
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="vehiculoanio" class="form-label">Año</label>
+                    <input
+                      id="vehiculoanio"
+                      [class.is-invalid]="
+                        modeloForm.controls.anio.touched && modeloForm.controls.anio.invalid
+                      "
+                      [attr.aria-describedby]="
+                        modeloForm.controls.anio.touched && modeloForm.controls.anio.invalid
+                          ? 'vehiculoanioError'
+                          : null
+                      "
+                      name="anio"
+                      type="number"
+                      class="form-control"
+                      formControlName="anio"
+                      required
+                      min="1900"
+                      max="2100"
+                      step="1"
+                      pattern="[0-9]+"
+                    />
+                    @if (modeloForm.controls.anio.touched && modeloForm.controls.anio.invalid) {
+                      <div class="invalid-feedback d-block" id="vehiculoanioError">
+                        Ingresa un año entero entre 1900 y 2100.
+                      </div>
+                    }
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="vehiculocapacidad" class="form-label">Capacidad</label>
+                    <input
+                      id="vehiculocapacidad"
+                      [class.is-invalid]="
+                        modeloForm.controls.capacidad.touched &&
+                        modeloForm.controls.capacidad.invalid
+                      "
+                      [attr.aria-describedby]="
+                        modeloForm.controls.capacidad.touched &&
+                        modeloForm.controls.capacidad.invalid
+                          ? 'vehiculocapacidadError'
+                          : null
+                      "
+                      name="capacidad"
+                      type="number"
+                      class="form-control"
+                      formControlName="capacidad"
+                      required
+                      min="1"
+                      max="100"
+                      step="1"
+                      pattern="[0-9]+"
+                    />
+                    @if (
+                      modeloForm.controls.capacidad.touched && modeloForm.controls.capacidad.invalid
+                    ) {
+                      <div class="invalid-feedback d-block" id="vehiculocapacidadError">
+                        Ingresa una capacidad entera entre 1 y 100.
+                      </div>
+                    }
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="vehiculotransmision" class="form-label">Transmisión</label>
+                    <select
+                      id="vehiculotransmision"
+                      [class.is-invalid]="
+                        modeloForm.controls.transmision.touched &&
+                        modeloForm.controls.transmision.invalid
+                      "
+                      [attr.aria-describedby]="
+                        modeloForm.controls.transmision.touched &&
+                        modeloForm.controls.transmision.invalid
+                          ? 'vehiculotransmisionError'
+                          : null
+                      "
+                      name="transmision"
+                      class="form-select"
+                      formControlName="transmision"
+                      required
+                    >
+                      <option value="Automática">Automática</option>
+                      <option value="Manual">Manual</option>
+                      <option value="Semiautomática">Semiautomática</option>
+                    </select>
+                    @if (
+                      modeloForm.controls.transmision.touched &&
+                      modeloForm.controls.transmision.invalid
+                    ) {
+                      <div class="invalid-feedback d-block" id="vehiculotransmisionError">
+                        Selecciona una transmisión.
+                      </div>
+                    }
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="vehiculoprecioDia" class="form-label">Precio por día (S/)</label>
+                    <input
+                      id="vehiculoprecioDia"
+                      [class.is-invalid]="
+                        modeloForm.controls.precioDia.touched &&
+                        modeloForm.controls.precioDia.invalid
+                      "
+                      [attr.aria-describedby]="
+                        modeloForm.controls.precioDia.touched &&
+                        modeloForm.controls.precioDia.invalid
+                          ? 'vehiculoprecioDiaError'
+                          : null
+                      "
+                      name="precioDia"
+                      type="number"
+                      class="form-control"
+                      formControlName="precioDia"
+                      required
+                      min="0.01"
+                      step="0.01"
+                    />
+                    @if (
+                      modeloForm.controls.precioDia.touched && modeloForm.controls.precioDia.invalid
+                    ) {
+                      <div class="invalid-feedback d-block" id="vehiculoprecioDiaError">
+                        Ingresa un precio por día de al menos S/ 0.01.
+                      </div>
+                    }
+                  </div>
+                  <div class="col-12">
+                    <label for="vehiculoImagen" class="form-label">URL de imagen</label>
+                    <input
+                      id="vehiculoImagen"
+                      name="imagenUrl"
+                      type="text"
+                      class="form-control"
+                      formControlName="imagenUrl"
+                      placeholder="https://..."
+                    />
+                    <div class="form-text">URL de imagen o ruta local /imagenes/.</div>
+                  </div>
+                  <div class="col-12">
+                    <label for="vehiculoCategoria" class="form-label">Categoría</label>
+                    <select
+                      id="vehiculoCategoria"
+                      [class.is-invalid]="
+                        modeloForm.controls.categoriaId.touched &&
+                        modeloForm.controls.categoriaId.invalid
+                      "
+                      [attr.aria-describedby]="
+                        modeloForm.controls.categoriaId.touched &&
+                        modeloForm.controls.categoriaId.invalid
+                          ? 'vehiculoCategoriaError'
+                          : null
+                      "
+                      class="form-select"
+                      name="categoria"
+                      formControlName="categoriaId"
+                      required
+                    >
+                      <option [ngValue]="0">Selecciona una categoría</option>
+                      @for (c of opcionesCategoria(); track c.id) {
+                        <option [ngValue]="c.id">{{ c.nombre }}</option>
+                      }
+                    </select>
+                    @if (
+                      modeloForm.controls.categoriaId.touched &&
+                      modeloForm.controls.categoriaId.invalid
+                    ) {
+                      <div class="invalid-feedback d-block" id="vehiculoCategoriaError">
+                        Selecciona una categoría.
+                      </div>
+                    }
+                    @if (!opcionesCategoria().length) {
+                      <p class="text-danger mt-2">Crea una categoría antes de registrar modelos.</p>
+                    }
+                  </div>
+                } @else if (area === 'vehiculos') {
+                  <div class="col-12 col-md-6">
+                    <label for="unidadPlaca" class="form-label">Placa</label>
+                    <input
+                      id="unidadPlaca"
+                      [class.is-invalid]="
+                        vehiculoForm.controls.placa.touched && vehiculoForm.controls.placa.invalid
+                      "
+                      [attr.aria-describedby]="
+                        vehiculoForm.controls.placa.touched && vehiculoForm.controls.placa.invalid
+                          ? 'unidadPlacaError'
+                          : null
+                      "
+                      class="form-control"
+                      formControlName="placa"
+                      required
+                    />
+                    @if (
+                      vehiculoForm.controls.placa.touched && vehiculoForm.controls.placa.invalid
+                    ) {
+                      <div class="invalid-feedback d-block" id="unidadPlacaError">
+                        Ingresa la placa.
+                      </div>
+                    }
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="unidadEstado" class="form-label">Estado físico</label>
+                    <input
+                      id="unidadEstado"
+                      class="form-control"
+                      [value]="
+                        vehiculoForm.controls.estado.value === 'ALQUILADO'
+                          ? 'Alquilado'
+                          : 'Disponible'
+                      "
+                      readonly
+                    />
+                  </div>
+                  <div class="col-12">
+                    <label for="unidadModelo" class="form-label">Modelo</label>
+                    <select
+                      id="unidadModelo"
+                      [class.is-invalid]="
+                        vehiculoForm.controls.modeloVehiculoId.touched &&
+                        vehiculoForm.controls.modeloVehiculoId.invalid
+                      "
+                      [attr.aria-describedby]="
+                        vehiculoForm.controls.modeloVehiculoId.touched &&
+                        vehiculoForm.controls.modeloVehiculoId.invalid
+                          ? 'unidadModeloError'
+                          : null
+                      "
+                      class="form-select"
+                      formControlName="modeloVehiculoId"
+                    >
+                      <option [ngValue]="0">Selecciona un modelo</option>
+                      @for (m of opcionesModelo(); track m.id) {
+                        <option [ngValue]="m.id">{{ m.marca }} {{ m.modelo }}</option>
+                      }
+                    </select>
+                    @if (
+                      vehiculoForm.controls.modeloVehiculoId.touched &&
+                      vehiculoForm.controls.modeloVehiculoId.invalid
+                    ) {
+                      <div class="invalid-feedback d-block" id="unidadModeloError">
+                        Selecciona un modelo.
+                      </div>
+                    }
+                    @if (!opcionesModelo().length) {
+                      <p class="text-secondary mt-2">Crea un modelo antes de registrar unidades.</p>
+                    }
+                  </div>
+                }
+              </div>
+              <div class="d-flex justify-content-end gap-2 border-top pt-3 mt-4">
+                <button class="btn btn-dark" type="submit">
+                  @if (guardando()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  Guardar
+                </button>
+                <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">
+                  <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancelar
+                </button>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+  }
+  <dialog
+    #dialogoAlquiler
+    class="dialogo-alquiler"
+    aria-labelledby="tituloAlquiler"
+    (cancel)="cerrarAlquiler($event)"
+  >
+    @if (operacionAlquiler(); as operacion) {
+      <form ngNoForm (submit)="$event.preventDefault(); guardarAlquiler()" novalidate>
+        <div class="modal-content border-0 shadow">
+          <header class="modal-header bg-dark text-white">
+            <h2 id="tituloAlquiler" class="modal-title h5 fw-bold mb-0">
+              {{ operacion.tipo === 'entrega' ? 'Registrar entrega' : 'Registrar devolución' }}
+            </h2>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              aria-label="Cerrar"
+              (click)="cerrarAlquiler()"
+              [disabled]="guardando()"
+            ></button>
+          </header>
+          <fieldset class="modal-body p-4" [disabled]="guardando()">
+            @if (error()) {
+              <p class="alert alert-danger" role="alert">{{ error() }}</p>
+            }
+            <label for="fechaAlquiler" class="form-label">{{
+              operacion.tipo === 'entrega' ? 'Fecha de entrega' : 'Fecha de devolución'
+            }}</label>
+            <input
+              id="fechaAlquiler"
+              type="date"
+              class="form-control"
+              [formControl]="fechaAlquiler"
+              [attr.min]="operacion.minimo"
+              [max]="hoy"
+              autofocus
+            />
+            <div class="d-flex justify-content-end gap-2 border-top pt-3 mt-4">
+              <button type="button" class="btn btn-outline-secondary" (click)="cerrarAlquiler()">
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancelar
+              </button>
+              <button type="submit" class="btn btn-dark">
+                @if (guardando()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                }
+                Guardar
+              </button>
+            </div>
+          </fieldset>
+        </div>
+      </form>
+    }
+  </dialog>
+</main>

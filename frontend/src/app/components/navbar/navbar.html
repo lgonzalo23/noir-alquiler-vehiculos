@@ -1,0 +1,111 @@
+<nav
+  class="navbar navbar-expand-xl fixed-top navbar-dark navbar-noir"
+  [class.scrolled]="isScrolled()"
+  [class.bg-black]="isScrolled()"
+  aria-label="Navegación principal"
+>
+  <div class="container">
+    <a
+      class="navbar-brand fw-bold d-flex align-items-center"
+      routerLink="/"
+      (click)="abierto = false"
+      ><img src="/logo-noir.png" class="navbar-logo me-2" alt="Logo NOIR" />NOIR</a
+    >
+    <button
+      class="navbar-toggler"
+      type="button"
+      aria-label="Abrir menú"
+      aria-controls="menuNoir"
+      [attr.aria-expanded]="abierto"
+      (click)="abierto = !abierto"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menuNoir" [class.show]="abierto">
+      <ul class="navbar-nav ms-auto me-xl-4 align-items-xl-center">
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="abierto = false"
+            >Inicio</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/vehiculos"
+            routerLinkActive="active"
+            (click)="abierto = false"
+            >Vehículos</a
+          >
+        </li>
+      </ul>
+      <div class="d-flex flex-column flex-xl-row gap-2 mt-3 mt-xl-0">
+        @if (auth.estaAutenticado()) {
+          <div class="dropdown">
+            <button
+              type="button"
+              class="btn text-white border-0 dropdown-toggle d-flex align-items-center gap-2 text-start px-0 shadow-none"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <span class="d-flex flex-column lh-sm"
+                ><span class="fw-semibold"
+                  >Hola, {{ auth.obtenerUsuario()?.nombres ?? auth.obtenerCorreo() }}</span
+                ><span class="small text-white-50">{{ auth.obtenerRol() }}</span></span
+              >
+            </button>
+            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg noir-user-menu">
+              @if (auth.esAdmin()) {
+                <li>
+                  <a
+                    class="dropdown-item d-flex align-items-center gap-2"
+                    routerLink="/admin"
+                    (click)="abierto = false"
+                    ><i class="bi bi-people"></i>Panel administrador</a
+                  >
+                </li>
+              }
+              <li>
+                <a
+                  class="dropdown-item d-flex align-items-center gap-2"
+                  routerLink="/perfil"
+                  (click)="abierto = false"
+                  ><i class="bi bi-person"></i>Mi perfil</a
+                >
+              </li>
+              <li>
+                <a
+                  class="dropdown-item d-flex align-items-center gap-2"
+                  routerLink="/reservas"
+                  (click)="abierto = false"
+                  ><i class="bi bi-calendar-check"></i>Mis reservas</a
+                >
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <button
+                  type="button"
+                  class="dropdown-item d-flex align-items-center gap-2"
+                  (click)="cerrarSesion()"
+                >
+                  <i class="bi bi-box-arrow-right"></i>Cerrar sesión
+                </button>
+              </li>
+            </ul>
+          </div>
+        } @else {
+          <a routerLink="/login" class="btn btn-outline-light" (click)="abierto = false"
+            >Iniciar sesión</a
+          >
+          <a routerLink="/registro" class="btn btn-light text-dark" (click)="abierto = false"
+            >Registrarse</a
+          >
+        }
+      </div>
+    </div>
+  </div>
+</nav>
