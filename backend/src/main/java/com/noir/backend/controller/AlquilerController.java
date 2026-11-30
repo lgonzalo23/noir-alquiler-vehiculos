@@ -1,7 +1,7 @@
 package com.noir.backend.controller;
 
 import com.noir.backend.dto.AlquilerDTO;
-import com.noir.backend.model.Alquiler;
+import com.noir.backend.dto.AlquilerRequestDTO;
 import com.noir.backend.service.AlquilerService;
 
 import java.util.List;
@@ -43,8 +43,9 @@ public class AlquilerController {
     }
 
     @PostMapping
-    public AlquilerDTO guardar(@RequestBody Alquiler alquiler) {
-        return alquilerService.guardar(alquiler);
+    public AlquilerDTO guardar(@RequestBody AlquilerRequestDTO datos) {
+        Long reservaId = datos.getReserva() == null ? null : datos.getReserva().getId();
+        return alquilerService.guardar(reservaId);
     }
 
     @PutMapping("/{id}/finalizar")

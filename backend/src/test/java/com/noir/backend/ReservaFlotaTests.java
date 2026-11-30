@@ -2,12 +2,16 @@ package com.noir.backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.jayway.jsonpath.JsonPath;
 
 import com.noir.backend.dto.AlquilerDTO;
 import com.noir.backend.dto.ReservaDTO;
 import com.noir.backend.dto.ReservaRequestDTO;
 import com.noir.backend.dto.VehiculoDTO;
-import com.noir.backend.model.Alquiler;
 import com.noir.backend.model.Categoria;
 import com.noir.backend.model.ModeloVehiculo;
 import com.noir.backend.model.Reserva;
@@ -33,15 +37,22 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @ActiveProfiles("test")
 @SpringBootTest
+@AutoConfigureMockMvc
 @Transactional
 class ReservaFlotaTests {
+    @Autowired
+    private MockMvc mvc;
     @Autowired
     private ReservaService reservas;
     @Autowired
@@ -118,7 +129,8 @@ class ReservaFlotaTests {
     }
 
     @Test
-    void controlaEstadoFisicoYFechasDeAlquiler() {
+    @WithMockUser(roles = "ADMIN")
+    void controlaEstadoFisicoYFechasDeAlquiler() throws Exception {
         ModeloVehiculo modelo = new ModeloVehiculo();
         modelo.setMarca("Noir");
         modelo.setModelo("Prueba de entregas");
@@ -132,51 +144,66 @@ class ReservaFlotaTests {
         assertEquals("DISPONIBLE", unidad.getEstado());
 
         LocalDate hoy = LocalDate.now(ZoneId.of("America/Lima"));
-        Reserva primera = registrarReserva(unidad, hoy.minusDays(5), hoy.minusDays(3), "PENDIENTE");
-        Reserva segunda = registrarReserva(unidad, hoy.minusDays(2), hoy.plusDays(2), "CONFIRMADA");
+        ReservaRequestDTO periodo = new ReservaRequestDTO(modelo.getId(), hoy, hoy.plusDays(2));
+        ReservaDTO pendiente = reservas.guardar(cliente.getCorreo(), periodo);
+        Long reservaId = pendiente.getId();
+        assertEquals("PENDIENTE", pendiente.getEstado());
+        ResponseStatusException sinConfirmar = assertThrows(ResponseStatusException.class,
+                () -> alquileres.guardar(reservaId));
+        assertEquals(HttpStatus.CONFLICT, sinConfirmar.getStatusCode());
+        assertEquals("La reserva debe estar confirmada.", sinConfirmar.getReason());
+        assertEquals("CONFIRMADA", reservas.confirmar(reservaId).getEstado());
 
-        Alquiler entrega = new Alquiler();
-        entrega.setReserva(primera);
-        entrega.setFechaEntrega(primera.getFechaInicio());
-        assertThrows(ResponseStatusException.class, () -> alquileres.guardar(entrega));
+        Reserva futura = registrarReserva(unidad, hoy.plusDays(4), hoy.plusDays(5), "CONFIRMADA");
+        Reserva terminaHoy = registrarReserva(unidad, hoy.minusDays(2), hoy, "CONFIRMADA");
+        Reserva terminoAyer = registrarReserva(unidad, hoy.minusDays(4), hoy.minusDays(1), "CONFIRMADA");
+        for (Reserva fueraDePeriodo : List.of(futura, terminaHoy, terminoAyer)) {
+            ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                    () -> alquileres.guardar(fueraDePeriodo.getId()));
+            assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+            assertEquals("La fecha de entrega no corresponde al periodo reservado.", error.getReason());
+        }
 
-        primera.setEstado("CONFIRMADA");
-        entrega.setFechaEntrega(null);
-        assertThrows(ResponseStatusException.class, () -> alquileres.guardar(entrega));
-        entrega.setFechaEntrega(primera.getFechaInicio().minusDays(1));
-        assertThrows(ResponseStatusException.class, () -> alquileres.guardar(entrega));
-        entrega.setFechaEntrega(primera.getFechaFin());
-        assertThrows(ResponseStatusException.class, () -> alquileres.guardar(entrega));
-
-        entrega.setReserva(segunda);
-        entrega.setFechaEntrega(hoy.plusDays(1));
-        assertThrows(ResponseStatusException.class, () -> alquileres.guardar(entrega));
-        entrega.setReserva(primera);
-        entrega.setFechaEntrega(primera.getFechaInicio());
-        AlquilerDTO alquiler = alquileres.guardar(entrega);
-        assertEquals("ACTIVO", alquiler.getEstado());
+        String respuesta = mvc.perform(post("/api/alquileres").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"reserva":{"id":%d},"fechaEntrega":"2000-01-01"}
+                        """.formatted(reservaId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("ACTIVO"))
+                .andExpect(jsonPath("$.fechaEntrega").value(hoy.toString()))
+                .andReturn().getResponse().getContentAsString();
+        Number id = JsonPath.read(respuesta, "$.id");
+        Long alquilerId = id.longValue();
+        assertEquals(hoy, alquileres.buscarPorId(alquilerId).orElseThrow().getFechaEntrega());
         assertEquals("ALQUILADO", vehiculos.buscarPorId(unidad.getId()).getEstado());
 
         datosUnidad.setEstado("DISPONIBLE");
         assertThrows(ResponseStatusException.class, () -> vehiculos.guardar(unidad.getId(), datosUnidad));
-        assertThrows(ResponseStatusException.class, () -> alquileres.guardar(entrega));
-        Alquiler otraEntrega = new Alquiler();
-        otraEntrega.setReserva(segunda);
-        otraEntrega.setFechaEntrega(hoy);
-        assertThrows(ResponseStatusException.class, () -> alquileres.guardar(otraEntrega));
+        mvc.perform(post("/api/alquileres").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"reserva":{"id":%d}}
+                        """.formatted(reservaId)))
+                .andExpect(status().isConflict());
+
+        Reserva otra = registrarReserva(unidad, hoy, hoy.plusDays(2), "CONFIRMADA");
+        ResponseStatusException ocupada = assertThrows(ResponseStatusException.class,
+                () -> alquileres.guardar(otra.getId()));
+        assertEquals(HttpStatus.CONFLICT, ocupada.getStatusCode());
+        assertEquals("La unidad no está disponible para la entrega.", ocupada.getReason());
 
         ReservaRequestDTO periodoLibre = new ReservaRequestDTO(modelo.getId(), hoy.plusDays(3), hoy.plusDays(4));
         assertThrows(ResponseStatusException.class, () -> reservas.guardar(cliente.getCorreo(), periodoLibre));
-        assertThrows(ResponseStatusException.class, () -> alquileres.eliminar(alquiler.getId()));
+        assertThrows(ResponseStatusException.class, () -> alquileres.eliminar(alquilerId));
 
-        AlquilerDTO finalizado = alquileres.finalizar(alquiler.getId());
+        AlquilerDTO finalizado = alquileres.finalizar(alquilerId);
         assertEquals("FINALIZADO", finalizado.getEstado());
         assertEquals(hoy, finalizado.getFechaDevolucion());
         assertEquals("DISPONIBLE", vehiculos.buscarPorId(unidad.getId()).getEstado());
         ResponseStatusException duplicado = assertThrows(ResponseStatusException.class,
-                () -> alquileres.finalizar(alquiler.getId()));
+                () -> alquileres.finalizar(alquilerId));
         assertEquals(HttpStatus.CONFLICT, duplicado.getStatusCode());
-        assertThrows(ResponseStatusException.class, () -> alquileres.eliminar(alquiler.getId()));
+        assertThrows(ResponseStatusException.class, () -> alquileres.eliminar(alquilerId));
+        assertEquals("CONFIRMADA", registrosReserva.findById(reservaId).orElseThrow().getEstado());
         assertEquals(unidad.getId(), reservas.guardar(cliente.getCorreo(), periodoLibre).getVehiculoId());
     }
 

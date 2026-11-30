@@ -11,10 +11,9 @@ export class AlquilerService {
     return this.http.get<Alquiler[]>(API_URL + '/alquileres');
   }
 
-  iniciar(reservaId: number, fechaEntrega: string) {
+  iniciar(reservaId: number) {
     return this.http.post<Alquiler>(API_URL + '/alquileres', {
       reserva: { id: reservaId },
-      fechaEntrega,
     });
   }
 

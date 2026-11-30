@@ -1055,13 +1055,15 @@
     (cancel)="cerrarAlquiler($event)"
   >
     @if (operacionAlquiler(); as operacion) {
+      @let esEntrega = operacion.tipo === 'entrega';
+      @let fechaActual = hoy;
       <form ngNoForm (submit)="$event.preventDefault(); guardarAlquiler()" novalidate>
         <div class="modal-content border-0 shadow">
           <header
             class="d-flex align-items-center justify-content-between gap-3 bg-dark text-white px-4 py-3"
           >
             <h2 id="tituloAlquiler" class="h5 fw-bold mb-0">
-              {{ operacion.tipo === 'entrega' ? 'Registrar entrega' : 'Registrar devolución' }}
+              {{ esEntrega ? 'Registrar entrega' : 'Registrar devolución' }}
             </h2>
             <button
               type="button"
@@ -1075,33 +1077,24 @@
             @if (error()) {
               <p class="alert alert-danger" role="alert">{{ error() }}</p>
             }
-            @if (operacion.tipo === 'entrega') {
-              <label for="fechaAlquiler" class="form-label">Fecha de entrega</label>
-              <input
-                id="fechaAlquiler"
-                type="date"
-                class="form-control"
-                [formControl]="fechaAlquiler"
-                [attr.min]="operacion.minimo"
-                [max]="hoy"
-                autofocus
-              />
-            } @else {
-              @let fechaActual = hoy;
-              <p class="mb-2">La devolución se registrará con la fecha actual de Lima.</p>
-              <p class="mb-0">
-                <span class="text-secondary">Fecha de devolución</span>
-                <time class="d-block fw-semibold" [attr.datetime]="fechaActual">{{
-                  fechaActual | date: 'dd/MM/yyyy'
-                }}</time>
-              </p>
-            }
+            <p class="mb-2">
+              La {{ esEntrega ? 'entrega' : 'devolución' }} se registrará con la fecha actual de
+              Lima.
+            </p>
+            <p class="mb-0">
+              <span class="text-secondary">{{
+                esEntrega ? 'Fecha de entrega' : 'Fecha de devolución'
+              }}</span>
+              <time class="d-block fw-semibold" [attr.datetime]="fechaActual">{{
+                fechaActual | date: 'dd/MM/yyyy'
+              }}</time>
+            </p>
             <div class="d-flex justify-content-end gap-2 border-top pt-3 mt-4">
               <button
                 type="button"
                 class="btn btn-outline-secondary"
                 (click)="cerrarAlquiler()"
-                [attr.autofocus]="operacion.tipo === 'devolucion' ? '' : null"
+                autofocus
               >
                 <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancelar
               </button>
@@ -1109,7 +1102,7 @@
                 @if (guardando()) {
                   <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                 }
-                {{ operacion.tipo === 'entrega' ? 'Guardar' : 'Confirmar devolución' }}
+                {{ esEntrega ? 'Confirmar entrega' : 'Confirmar devolución' }}
               </button>
             </div>
           </fieldset>

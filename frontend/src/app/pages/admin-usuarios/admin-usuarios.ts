@@ -29,9 +29,7 @@ import { ModeloVehiculoService } from '../../services/modelo-vehiculo';
 import { ReservaService } from '../../services/reserva';
 import { UsuarioService } from '../../services/usuario';
 import { VehiculoService } from '../../services/vehiculo';
-type OperacionAlquiler =
-  | { tipo: 'entrega'; id: number; minimo: string; finExclusivo: string }
-  | { tipo: 'devolucion'; id: number };
+type OperacionAlquiler = { tipo: 'entrega' | 'devolucion'; id: number };
 
 @Component({
   selector: 'app-admin-usuarios',
@@ -142,8 +140,6 @@ export class AdminUsuarios {
       ? ['PENDIENTE', 'CONFIRMADA', 'CANCELADA', 'VENCIDA']
       : ['ACTIVO', 'FINALIZADO'];
   }
-
-  readonly fechaAlquiler = this.fb.control('', Validators.required);
 
   readonly usuarioForm = this.fb.group(this.usuarioVacio());
 
@@ -391,12 +387,7 @@ export class AdminUsuarios {
     if (this.guardando() || !this.puedeRegistrarEntrega(reserva)) {
       return;
     }
-    this.abrirAlquiler({
-      tipo: 'entrega',
-      id: reserva.id,
-      minimo: reserva.fechaInicio,
-      finExclusivo: reserva.fechaFin,
-    });
+    this.abrirAlquiler({ tipo: 'entrega', id: reserva.id });
   }
 
   registrarDevolucion(alquiler: Alquiler): void {
@@ -429,19 +420,7 @@ export class AdminUsuarios {
       return;
     }
 
-    const fecha = this.fechaAlquiler.getRawValue();
-    if (
-      this.fechaAlquiler.invalid ||
-      fecha > this.hoy ||
-      fecha < operacion.minimo ||
-      fecha >= operacion.finExclusivo
-    ) {
-      this.error.set(
-        'Ingresa una fecha válida de entrega dentro del periodo reservado y hasta hoy.',
-      );
-      return;
-    }
-    this.mutar(this.alquileresService.iniciar(operacion.id, fecha), 'Entrega registrada.', false);
+    this.mutar(this.alquileresService.iniciar(operacion.id), 'Entrega registrada.', false);
   }
 
   cancelar(): void {
@@ -585,7 +564,6 @@ export class AdminUsuarios {
   private abrirAlquiler(operacion: OperacionAlquiler): void {
     this.error.set('');
     this.exito.set('');
-    if (operacion.tipo === 'entrega') this.fechaAlquiler.reset(this.hoy);
     this.operacionAlquiler.set(operacion);
   }
 

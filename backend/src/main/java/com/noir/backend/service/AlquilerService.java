@@ -47,12 +47,12 @@ public class AlquilerService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public AlquilerDTO guardar(Alquiler alquiler) {
-        if (alquiler.getReserva() == null || alquiler.getReserva().getId() == null) {
+    public AlquilerDTO guardar(Long reservaId) {
+        if (reservaId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indica la reserva.");
         }
 
-        Reserva reserva = reservaRepository.bloquearPorId(alquiler.getReserva().getId())
+        Reserva reserva = reservaRepository.bloquearPorId(reservaId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva no encontrada."));
 
         if (!"CONFIRMADA".equals(reserva.getEstado())) {
@@ -63,22 +63,11 @@ public class AlquilerService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "La reserva ya tiene un alquiler asociado.");
         }
 
-        LocalDate entrega = alquiler.getFechaEntrega();
-        if (entrega == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indica la fecha de entrega.");
-        }
-        if (entrega.isBefore(reserva.getFechaInicio()) || !entrega.isBefore(reserva.getFechaFin())) {
+        LocalDate fechaEntrega = hoy();
+        if (fechaEntrega.isBefore(reserva.getFechaInicio()) || !fechaEntrega.isBefore(reserva.getFechaFin())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La fecha de entrega no corresponde al periodo reservado.");
         }
-        if (entrega.isAfter(hoy())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha de entrega no puede ser futura.");
-        }
-
-        alquiler.setId(null);
-        alquiler.setReserva(reserva);
-        alquiler.setFechaDevolucion(null);
-        alquiler.setEstado("ACTIVO");
 
         Vehiculo unidad = vehiculoRepository.bloquearPorId(reserva.getVehiculo().getId()).orElseThrow();
         if (!"DISPONIBLE".equals(unidad.getEstado())
@@ -87,6 +76,10 @@ public class AlquilerService {
         }
         unidad.setEstado("ALQUILADO");
 
+        Alquiler alquiler = new Alquiler();
+        alquiler.setReserva(reserva);
+        alquiler.setFechaEntrega(fechaEntrega);
+        alquiler.setEstado("ACTIVO");
         Alquiler guardado = alquilerRepository.save(alquiler);
 
         return convertirADTO(guardado);

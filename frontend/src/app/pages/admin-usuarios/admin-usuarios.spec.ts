@@ -130,7 +130,7 @@ describe('Panel administrador', () => {
     expect(fila.querySelector('button')).toBeNull();
   });
 
-  it('habilita la entrega solo dentro del intervalo y valida su fecha', () => {
+  it('confirma la entrega dentro del intervalo y solo envía la reserva', () => {
     vi.spyOn(component, 'hoy', 'get').mockReturnValue('2026-11-17');
     const reserva = {
       id: 5,
@@ -140,19 +140,17 @@ describe('Panel administrador', () => {
       fechaFin: '2026-11-19',
     };
     component.cambiarArea('reservas');
-    http
-      .expectOne('https://noir-backend-h8zo.onrender.com/api/reservas')
-      .flush([
-        reserva,
-        { ...reserva, id: 6, vehiculoPlaca: 'AUD-006', fechaInicio: '2026-11-18' },
-        {
-          ...reserva,
-          id: 7,
-          vehiculoPlaca: 'AUD-007',
-          fechaInicio: '2026-11-15',
-          fechaFin: '2026-11-17',
-        },
-      ]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/reservas').flush([
+      reserva,
+      { ...reserva, id: 6, vehiculoPlaca: 'AUD-006', fechaInicio: '2026-11-18' },
+      {
+        ...reserva,
+        id: 7,
+        vehiculoPlaca: 'AUD-007',
+        fechaInicio: '2026-11-15',
+        fechaFin: '2026-11-17',
+      },
+    ]);
     http.expectOne('https://noir-backend-h8zo.onrender.com/api/alquileres').flush([]);
     fixture.detectChanges();
     const botones = Array.from(
@@ -165,20 +163,50 @@ describe('Panel administrador', () => {
     expect(botonEntrega('AUD-007')?.disabled).toBe(true);
 
     botonEntrega('AUD-005')!.click();
-    component.fechaAlquiler.setValue('2026-11-16');
-    component.guardarAlquiler();
-    expect(component.error()).toContain('fecha válida de entrega');
+    fixture.detectChanges();
+    const modal: HTMLDialogElement = fixture.nativeElement.querySelector('.dialogo-alquiler');
+    expect(modal.querySelector('h2')?.textContent?.trim()).toBe('Registrar entrega');
+    expect(modal.textContent?.replace(/\s+/g, ' ')).toContain(
+      'La entrega se registrará con la fecha actual de Lima.',
+    );
+    expect(modal.querySelector('input')).toBeNull();
+    expect(modal.querySelector('time')?.textContent?.trim()).toBe('17/11/2026');
+    expect(modal.querySelector('button[type="submit"]')?.textContent).toContain(
+      'Confirmar entrega',
+    );
     http.expectNone('https://noir-backend-h8zo.onrender.com/api/alquileres');
-    component.fechaAlquiler.setValue('2026-11-17');
-    component.guardarAlquiler();
-    const peticion = http.expectOne({
+
+    const confirmar = () =>
+      modal.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    confirmar();
+    confirmar();
+    const entrega = {
       method: 'POST',
       url: 'https://noir-backend-h8zo.onrender.com/api/alquileres',
-    });
-    expect(peticion.request.body).toEqual({ reserva: { id: 5 }, fechaEntrega: '2026-11-17' });
-    peticion.flush({ id: 1, reservaId: 5 });
-    http.expectOne('https://noir-backend-h8zo.onrender.com/api/reservas').flush([]);
-    http.expectOne('https://noir-backend-h8zo.onrender.com/api/alquileres').flush([]);
+    };
+    const peticion = http.expectOne(entrega);
+    expect(peticion.request.body).toEqual({ reserva: { id: 5 } });
+    fixture.detectChanges();
+    expect(modal.querySelector('fieldset')?.disabled).toBe(true);
+    expect(modal.querySelector('.spinner-border')).not.toBeNull();
+
+    peticion.flush(
+      { detail: 'La unidad no está disponible para la entrega.' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    fixture.detectChanges();
+    expect(modal.querySelector('[role="alert"]')?.textContent).toContain(
+      'La unidad no está disponible',
+    );
+    expect(modal.querySelector('fieldset')?.disabled).toBe(false);
+
+    confirmar();
+    const alquiler = { id: 1, reservaId: 5, fechaEntrega: '2026-11-17', estado: 'ACTIVO' };
+    http.expectOne(entrega).flush(alquiler);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/reservas').flush([reserva]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/alquileres').flush([alquiler]);
+    expect(component.operacionAlquiler()).toBeNull();
+    expect(component.tieneAlquiler(5)).toBe(true);
   });
 
   it('registra la devolución de un alquiler activo y recarga la lista', () => {
