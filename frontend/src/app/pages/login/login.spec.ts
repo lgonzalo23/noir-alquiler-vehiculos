@@ -29,7 +29,7 @@ describe('Login', () => {
     component.formulario.setValue({ correo: 'test@noir.com', password: 'mal' });
     component.iniciarSesion();
     http
-      .expectOne('http://localhost:8080/api/auth/login')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/login')
       .flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(component.mensajeError()).toBe('Correo o contraseña incorrectos');
     expect(component.cargando()).toBe(false);
@@ -39,10 +39,10 @@ describe('Login', () => {
     component.formulario.setValue({ correo: 'admin@noir.com', password: 'clave' });
     component.iniciarSesion();
     http
-      .expectOne('http://localhost:8080/api/auth/login')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/login')
       .flush({ token: TOKEN_ADMIN, correo: 'admin@noir.com', rol: 'ADMIN' });
     http
-      .expectOne('http://localhost:8080/api/auth/me')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me')
       .flush({ id: 1, rol: 'ADMIN', estado: true });
     expect(navegar).toHaveBeenCalledWith(['/admin']);
   });

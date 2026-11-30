@@ -22,7 +22,7 @@ describe('Inicio', () => {
     fixture = TestBed.createComponent(Inicio);
     component = fixture.componentInstance;
     TestBed.inject(HttpTestingController)
-      .expectOne('http://localhost:8080/api/categorias')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/categorias')
       .flush([]);
     await fixture.whenStable();
   });

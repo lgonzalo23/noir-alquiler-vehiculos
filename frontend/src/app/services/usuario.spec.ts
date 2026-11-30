@@ -20,10 +20,10 @@ describe('UsuarioService', () => {
       service = TestBed.inject(UsuarioService);
     auth.login('admin@noir.com', 'clave').subscribe();
     http
-      .expectOne('http://localhost:8080/api/auth/login')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/login')
       .flush({ token: TOKEN_ADMIN, correo: 'admin@noir.com', rol: 'ADMIN' });
     http
-      .expectOne('http://localhost:8080/api/auth/me')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me')
       .flush({ id: 1, correo: 'admin@noir.com', rol: 'ADMIN', estado: true });
     const datos = {
       nombres: 'Ana',
@@ -36,7 +36,7 @@ describe('UsuarioService', () => {
       estado: false,
     };
     service.actualizar(2, datos).subscribe();
-    const req = http.expectOne('http://localhost:8080/api/usuarios/2');
+    const req = http.expectOne('https://noir-backend-h8zo.onrender.com/api/usuarios/2');
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual(datos);
     expect(req.request.headers.get('Authorization')).toBe('Bearer ' + TOKEN_ADMIN);

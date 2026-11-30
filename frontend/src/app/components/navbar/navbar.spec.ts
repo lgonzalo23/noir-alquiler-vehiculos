@@ -28,19 +28,19 @@ describe('Navbar según sesión y rol', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Mi perfil');
     auth.login('user@noir.com', 'clave').subscribe();
     http
-      .expectOne('http://localhost:8080/api/auth/login')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/login')
       .flush({ token: TOKEN_USER, correo: 'user@noir.com', rol: 'USER' });
-    http.expectOne('http://localhost:8080/api/auth/me').flush({ id: 2, rol: 'USER', estado: true });
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me').flush({ id: 2, rol: 'USER', estado: true });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Mi perfil');
     expect(fixture.nativeElement.textContent).not.toContain('Panel administrador');
     expect(fixture.nativeElement.textContent).not.toContain('Registrarse');
     auth.login('admin@noir.com', 'clave').subscribe();
     http
-      .expectOne('http://localhost:8080/api/auth/login')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/login')
       .flush({ token: TOKEN_ADMIN, correo: 'admin@noir.com', rol: 'ADMIN' });
     http
-      .expectOne('http://localhost:8080/api/auth/me')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me')
       .flush({ id: 1, rol: 'ADMIN', estado: true });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Panel administrador');

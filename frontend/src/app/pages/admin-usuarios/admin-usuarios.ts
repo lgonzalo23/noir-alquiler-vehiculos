@@ -29,12 +29,9 @@ import { ModeloVehiculoService } from '../../services/modelo-vehiculo';
 import { ReservaService } from '../../services/reserva';
 import { UsuarioService } from '../../services/usuario';
 import { VehiculoService } from '../../services/vehiculo';
-interface OperacionAlquiler {
-  tipo: 'entrega' | 'devolucion';
-  id: number;
-  minimo: string;
-  finExclusivo?: string;
-}
+type OperacionAlquiler =
+  | { tipo: 'entrega'; id: number; minimo: string; finExclusivo: string }
+  | { tipo: 'devolucion'; id: number };
 
 @Component({
   selector: 'app-admin-usuarios',
@@ -406,7 +403,7 @@ export class AdminUsuarios {
     if (alquiler.estado !== 'ACTIVO' || this.guardando()) {
       return;
     }
-    this.abrirAlquiler({ tipo: 'devolucion', id: alquiler.id, minimo: alquiler.fechaEntrega });
+    this.abrirAlquiler({ tipo: 'devolucion', id: alquiler.id });
   }
 
   cerrarAlquiler(event?: Event): void {
@@ -423,29 +420,28 @@ export class AdminUsuarios {
     if (!operacion || this.guardando() || this.cargando()) {
       return;
     }
+    if (operacion.tipo === 'devolucion') {
+      this.mutar(
+        this.alquileresService.finalizar(operacion.id),
+        'Devolución registrada. La unidad está disponible.',
+        false,
+      );
+      return;
+    }
+
     const fecha = this.fechaAlquiler.getRawValue();
-    const entrega = operacion.tipo === 'entrega';
     if (
       this.fechaAlquiler.invalid ||
       fecha > this.hoy ||
       fecha < operacion.minimo ||
-      (operacion.finExclusivo && fecha >= operacion.finExclusivo)
+      fecha >= operacion.finExclusivo
     ) {
       this.error.set(
-        entrega
-          ? 'Ingresa una fecha válida de entrega dentro del periodo reservado y hasta hoy.'
-          : 'Ingresa una fecha válida de devolución entre la entrega y hoy.',
+        'Ingresa una fecha válida de entrega dentro del periodo reservado y hasta hoy.',
       );
       return;
     }
-    const solicitud = entrega
-      ? this.alquileresService.iniciar(operacion.id, fecha)
-      : this.alquileresService.finalizar(operacion.id, fecha);
-    this.mutar(
-      solicitud,
-      entrega ? 'Entrega registrada.' : 'Devolución registrada. La unidad está disponible.',
-      false,
-    );
+    this.mutar(this.alquileresService.iniciar(operacion.id, fecha), 'Entrega registrada.', false);
   }
 
   cancelar(): void {
@@ -589,7 +585,7 @@ export class AdminUsuarios {
   private abrirAlquiler(operacion: OperacionAlquiler): void {
     this.error.set('');
     this.exito.set('');
-    this.fechaAlquiler.reset(this.hoy);
+    if (operacion.tipo === 'entrega') this.fechaAlquiler.reset(this.hoy);
     this.operacionAlquiler.set(operacion);
   }
 

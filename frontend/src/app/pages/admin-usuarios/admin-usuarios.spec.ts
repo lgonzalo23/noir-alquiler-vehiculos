@@ -20,15 +20,15 @@ describe('Panel administrador', () => {
     fixture = TestBed.createComponent(AdminUsuarios);
     component = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
-    http.expectOne('http://localhost:8080/api/usuarios').flush([]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/usuarios').flush([]);
     http
-      .expectOne('http://localhost:8080/api/categorias')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/categorias')
       .flush([{ id: 2, nombre: 'SUV', descripcion: 'Familiar' }]);
   });
   afterEach(() => http.verify());
   it('filtra al escribir y al cambiar el rol, sin nuevas peticiones', async () => {
     component.cargar();
-    http.expectOne('http://localhost:8080/api/usuarios').flush([
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/usuarios').flush([
       { id: 1, nombres: 'Ana', correo: 'ana@noir.com', rol: 'USER', estado: true },
       { id: 2, nombres: 'Andrés', correo: 'andres@noir.com', rol: 'ADMIN', estado: true },
       { id: 3, nombres: 'Luisa', correo: 'luisa@noir.com', rol: 'USER', estado: true },
@@ -56,7 +56,7 @@ describe('Panel administrador', () => {
   });
   it('muestra los campos obligatorios de categoría y modelo al guardar', () => {
     component.cambiarArea('categorias');
-    http.expectOne('http://localhost:8080/api/categorias').flush([]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/categorias').flush([]);
     component.nuevo();
     component.guardar();
     fixture.detectChanges();
@@ -65,8 +65,8 @@ describe('Panel administrador', () => {
     );
 
     component.cambiarArea('modelos');
-    http.expectOne('http://localhost:8080/api/modelos').flush([]);
-    http.expectOne('http://localhost:8080/api/categorias').flush([]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/modelos').flush([]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/categorias').flush([]);
     component.nuevo();
     component.modeloForm.patchValue({ anio: 1899, capacidad: 0, precioDia: 0, transmision: '' });
     component.guardar();
@@ -86,9 +86,9 @@ describe('Panel administrador', () => {
 
   it('envía únicamente la placa, el estado físico y el ID del modelo de la unidad', () => {
     component.cambiarArea('vehiculos');
-    http.expectOne('http://localhost:8080/api/vehiculos').flush([]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/vehiculos').flush([]);
     http
-      .expectOne('http://localhost:8080/api/modelos')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/modelos')
       .flush([{ id: 2, marca: 'Toyota', modelo: 'RAV4' }]);
     component.nuevo();
     component.guardar();
@@ -105,7 +105,7 @@ describe('Panel administrador', () => {
       estado: 'DISPONIBLE',
     });
     component.guardar();
-    const req = http.expectOne('http://localhost:8080/api/vehiculos');
+    const req = http.expectOne('https://noir-backend-h8zo.onrender.com/api/vehiculos');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       placa: 'ABC-123',
@@ -113,15 +113,15 @@ describe('Panel administrador', () => {
       estado: 'DISPONIBLE',
     });
     req.flush({ ...req.request.body, id: 1 });
-    http.expectOne('http://localhost:8080/api/vehiculos').flush([]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/vehiculos').flush([]);
   });
   it('muestra las reservas vencidas en el filtro sin acciones de confirmación ni cancelación', () => {
     component.cambiarArea('reservas');
-    http.expectOne('http://localhost:8080/api/reservas').flush([
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/reservas').flush([
       { id: 8, estado: 'VENCIDA', vehiculoPlaca: 'CMP-101' },
       { id: 9, estado: 'PENDIENTE', vehiculoPlaca: 'CMP-102' },
     ]);
-    http.expectOne('http://localhost:8080/api/alquileres').flush([]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/alquileres').flush([]);
     component.estadoMovimiento.set('VENCIDA');
     fixture.detectChanges();
     const fila: HTMLTableRowElement = fixture.nativeElement.querySelector('tbody tr');
@@ -141,7 +141,7 @@ describe('Panel administrador', () => {
     };
     component.cambiarArea('reservas');
     http
-      .expectOne('http://localhost:8080/api/reservas')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/reservas')
       .flush([
         reserva,
         { ...reserva, id: 6, vehiculoPlaca: 'AUD-006', fechaInicio: '2026-11-18' },
@@ -153,7 +153,7 @@ describe('Panel administrador', () => {
           fechaFin: '2026-11-17',
         },
       ]);
-    http.expectOne('http://localhost:8080/api/alquileres').flush([]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/alquileres').flush([]);
     fixture.detectChanges();
     const botones = Array.from(
       fixture.nativeElement.querySelectorAll('tbody button') as NodeListOf<HTMLButtonElement>,
@@ -168,20 +168,21 @@ describe('Panel administrador', () => {
     component.fechaAlquiler.setValue('2026-11-16');
     component.guardarAlquiler();
     expect(component.error()).toContain('fecha válida de entrega');
-    http.expectNone('http://localhost:8080/api/alquileres');
+    http.expectNone('https://noir-backend-h8zo.onrender.com/api/alquileres');
     component.fechaAlquiler.setValue('2026-11-17');
     component.guardarAlquiler();
     const peticion = http.expectOne({
       method: 'POST',
-      url: 'http://localhost:8080/api/alquileres',
+      url: 'https://noir-backend-h8zo.onrender.com/api/alquileres',
     });
     expect(peticion.request.body).toEqual({ reserva: { id: 5 }, fechaEntrega: '2026-11-17' });
     peticion.flush({ id: 1, reservaId: 5 });
-    http.expectOne('http://localhost:8080/api/reservas').flush([]);
-    http.expectOne('http://localhost:8080/api/alquileres').flush([]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/reservas').flush([]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/alquileres').flush([]);
   });
 
   it('registra la devolución de un alquiler activo y recarga la lista', () => {
+    vi.spyOn(component, 'hoy', 'get').mockReturnValue('2026-01-12');
     const alquiler = {
       id: 9,
       reservaId: 4,
@@ -194,31 +195,37 @@ describe('Panel administrador', () => {
     };
     component.cambiarArea('alquileres');
     http
-      .expectOne('http://localhost:8080/api/reservas')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/reservas')
       .flush([{ id: 4, vehiculoPlaca: 'SDN-203', fechaFin: '2026-01-11' }]);
-    http.expectOne('http://localhost:8080/api/alquileres').flush([alquiler]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/alquileres').flush([alquiler]);
     expect(component.placaAlquiler(4)).toBe('SDN-203');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('tbody').textContent).toContain('Atrasado');
     component.registrarDevolucion(alquiler);
-    component.fechaAlquiler.setValue('2026-01-09');
+    fixture.detectChanges();
+    const modal: HTMLDialogElement = fixture.nativeElement.querySelector('.dialogo-alquiler');
+    expect(modal.querySelector('input')).toBeNull();
+    expect(modal.querySelector('time')?.textContent?.trim()).toBe('12/01/2026');
+    expect(modal.querySelector('button[type="submit"]')?.textContent).toContain(
+      'Confirmar devolución',
+    );
+    http.expectNone('https://noir-backend-h8zo.onrender.com/api/alquileres/9/finalizar');
+
     component.guardarAlquiler();
-    expect(component.error()).toContain('fecha válida de devolución');
-    http.expectNone('http://localhost:8080/api/alquileres/9/finalizar');
-    component.fechaAlquiler.setValue('2026-01-11');
     component.guardarAlquiler();
     const req = http.expectOne({
       method: 'PUT',
-      url: 'http://localhost:8080/api/alquileres/9/finalizar',
+      url: 'https://noir-backend-h8zo.onrender.com/api/alquileres/9/finalizar',
     });
-    expect(req.request.body).toEqual({ fechaDevolucion: '2026-01-11' });
-    const devuelto = { ...alquiler, estado: 'FINALIZADO', fechaDevolucion: '2026-01-11' };
+    expect(req.request.body).toBeNull();
+    const devuelto = { ...alquiler, estado: 'FINALIZADO', fechaDevolucion: '2026-01-12' };
     req.flush(devuelto);
     http
-      .expectOne('http://localhost:8080/api/reservas')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/reservas')
       .flush([{ id: 4, vehiculoPlaca: 'SDN-203', fechaFin: '2026-01-11' }]);
-    http.expectOne('http://localhost:8080/api/alquileres').flush([devuelto]);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/alquileres').flush([devuelto]);
     expect(component.alquileres()[0].estado).toBe('FINALIZADO');
+    expect(component.alquileres()[0].fechaDevolucion).toBe('2026-01-12');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('tbody').textContent).toContain('Finalizado');
     expect(fixture.nativeElement.querySelector('tbody button')).toBeNull();
@@ -227,7 +234,7 @@ describe('Panel administrador', () => {
   it('presenta acceso denegado ante 403', () => {
     component.cargar();
     http
-      .expectOne('http://localhost:8080/api/usuarios')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/usuarios')
       .flush(null, { status: 403, statusText: 'Forbidden' });
     expect(component.error()).toContain('No tienes permisos');
     expect(component.cargando()).toBe(false);

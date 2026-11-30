@@ -24,10 +24,10 @@ describe('Contrato HTTP del catálogo y administración', () => {
     http = TestBed.inject(HttpTestingController);
     TestBed.inject(AuthService).login('admin@noir.com', 'clave').subscribe();
     http
-      .expectOne('http://localhost:8080/api/auth/login')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/login')
       .flush({ token: TOKEN_ADMIN, correo: 'admin@noir.com', rol: 'ADMIN' });
     http
-      .expectOne('http://localhost:8080/api/auth/me')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me')
       .flush({ id: 1, rol: 'ADMIN', estado: true, correo: 'admin@noir.com' });
   });
   afterEach(() => {
@@ -115,7 +115,7 @@ describe('Contrato HTTP del catálogo y administración', () => {
         ['DELETE', caso.eliminar, '/2'],
       ] as const) {
         (accion() as Observable<unknown>).subscribe();
-        const req = http.expectOne('http://localhost:8080/api/' + caso.ruta + sufijo);
+        const req = http.expectOne('https://noir-backend-h8zo.onrender.com/api/' + caso.ruta + sufijo);
         expect(req.request.method).toBe(metodo);
         expect(req.request.headers.get('Authorization')).toBe('Bearer ' + TOKEN_ADMIN);
         if (caso.ruta === 'vehiculos' && metodo !== 'DELETE')

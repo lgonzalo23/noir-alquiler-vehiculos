@@ -39,13 +39,13 @@ describe('Registro', () => {
     component.formulario.controls.confirmarPassword.setValue('distinta');
     component.registrar();
     expect(component.formulario.controls.confirmarPassword.touched).toBe(true);
-    http.expectNone('http://localhost:8080/api/registro');
+    http.expectNone('https://noir-backend-h8zo.onrender.com/api/registro');
   });
   it('registra con password, muestra éxito y redirige al login', () => {
     vi.useFakeTimers();
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     component.registrar();
-    const req = http.expectOne('http://localhost:8080/api/registro');
+    const req = http.expectOne('https://noir-backend-h8zo.onrender.com/api/registro');
     expect(req.request.body.password).toBe('Noir123*');
     expect(req.request.body.rol).toBeUndefined();
     expect(req.request.body.confirmarPassword).toBeUndefined();
@@ -58,7 +58,7 @@ describe('Registro', () => {
   it('muestra un mensaje comprensible cuando el servidor devuelve 500', () => {
     component.registrar();
     http
-      .expectOne('http://localhost:8080/api/registro')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/registro')
       .flush(
         { error: 'Internal Server Error' },
         { status: 500, statusText: 'Internal Server Error' },

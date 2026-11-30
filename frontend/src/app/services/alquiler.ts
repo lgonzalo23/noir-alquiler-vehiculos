@@ -18,9 +18,7 @@ export class AlquilerService {
     });
   }
 
-  finalizar(id: number, fechaDevolucion: string) {
-    return this.http.put<Alquiler>(API_URL + '/alquileres/' + id + '/finalizar', {
-      fechaDevolucion,
-    });
+  finalizar(id: number) {
+    return this.http.put<Alquiler>(API_URL + '/alquileres/' + id + '/finalizar', null);
   }
 }

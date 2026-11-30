@@ -93,7 +93,7 @@ public class AlquilerService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public AlquilerDTO finalizar(Long id, LocalDate fechaDevolucion) {
+    public AlquilerDTO finalizar(Long id) {
         Alquiler alquiler = alquilerRepository.bloquearPorId(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Alquiler no encontrado."));
 
@@ -101,17 +101,10 @@ public class AlquilerService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El alquiler debe estar activo.");
         }
 
-        if (fechaDevolucion == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indica la fecha de devolución.");
-        }
-
+        LocalDate fechaDevolucion = hoy();
         if (fechaDevolucion.isBefore(alquiler.getFechaEntrega())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La fecha de devolución no puede ser anterior a la entrega.");
-        }
-
-        if (fechaDevolucion.isAfter(hoy())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha de devolución no puede ser futura.");
         }
 
         Vehiculo unidad = vehiculoRepository.bloquearPorId(alquiler.getReserva().getVehiculo().getId()).orElseThrow();

@@ -2,9 +2,15 @@
 
 Aplicación web de Noir para explorar el catálogo, reservar vehículos y gestionar alquileres. Usa Angular 22 y Bootstrap.
 
+## Despliegue
+
+- La aplicación está publicada en [Cloudflare Pages](https://noir-alquiler-vehiculos.pages.dev).
+- La API se ejecuta en [Render](https://noir-backend-h8zo.onrender.com) y usa como URL base `https://noir-backend-h8zo.onrender.com/api`. El backend publicado usa MySQL en FreeDB.
+- El código está en [lgonzalo23/noir-alquiler-vehiculos](https://github.com/lgonzalo23/noir-alquiler-vehiculos).
+
 ## Ejecución local
 
-Se requiere Node.js 24.15.0 y npm. Inicia el [backend de Noir](../backend/README.md) en `http://localhost:8080`. Angular consume su API en `http://localhost:8080/api`.
+Se requiere Node.js 24.15.0 y npm. Angular usa la API de Render según `src/app/api-url.ts`. Si quieres usar el [backend local](../backend/README.md), inícialo y apunta `API_URL` a `http://localhost:8080/api` en tu copia local. Las pruebas HTTP simuladas esperan la URL de Render configurada en el repositorio.
 
 Instala las dependencias e inicia Angular desde la carpeta `frontend`.
 
@@ -26,6 +32,8 @@ Abre `http://localhost:4200`. El comando `npx ng serve` ejecuta `ng serve` con e
 | Perfil | Permite consultar y actualizar los datos personales. |
 | Mis reservas | Muestra el historial y los estados de las reservas propias. |
 | Administración | Permite al rol `ADMIN` gestionar usuarios, catálogo, reservas y alquileres. |
+
+En Administración, **Registrar devolución** abre una confirmación. El backend guarda la fecha actual de Lima.
 
 En el catálogo, el botón **Alquilar** abre el formulario `ModalReserva`. Si debes iniciar sesión, el catálogo recupera el modelo y los filtros al volver.
 

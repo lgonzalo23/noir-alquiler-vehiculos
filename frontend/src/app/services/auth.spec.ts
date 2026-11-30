@@ -37,11 +37,11 @@ describe('AuthService JWT', () => {
   });
   it('inicia sesión con POST login y consulta el perfil con Bearer', () => {
     auth.login(usuario.correo, 'clave').subscribe();
-    const login = http.expectOne('http://localhost:8080/api/auth/login');
+    const login = http.expectOne('https://noir-backend-h8zo.onrender.com/api/auth/login');
     expect(login.request.method).toBe('POST');
     expect(login.request.body).toEqual({ correo: usuario.correo, password: 'clave' });
     login.flush({ token: TOKEN_USER, correo: usuario.correo, rol: 'USER' });
-    const req = http.expectOne('http://localhost:8080/api/auth/me');
+    const req = http.expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me');
     expect(req.request.method).toBe('GET');
     expect(req.request.headers.get('Authorization')).toBe('Bearer ' + TOKEN_USER);
     req.flush(usuario);
@@ -60,7 +60,7 @@ describe('AuthService JWT', () => {
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate');
     auth.login(usuario.correo, 'mal').subscribe({ error: () => {} });
     http
-      .expectOne('http://localhost:8080/api/auth/login')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/login')
       .flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(auth.estaAutenticado()).toBe(false);
     expect(navegar).not.toHaveBeenCalled();
@@ -89,7 +89,7 @@ describe('AuthService JWT', () => {
     auth.guardarSesion({ token: TOKEN_USER, correo: usuario.correo, rol: 'USER' });
     auth.consultarMe().subscribe({ error: () => {} });
     auth.consultarMe().subscribe({ error: () => {} });
-    for (const peticion of http.match('http://localhost:8080/api/auth/me')) {
+    for (const peticion of http.match('https://noir-backend-h8zo.onrender.com/api/auth/me')) {
       peticion.flush(null, { status: 401, statusText: 'Unauthorized' });
     }
     expect(navegar).toHaveBeenCalledExactlyOnceWith(['/login']);
@@ -102,7 +102,7 @@ describe('AuthService JWT', () => {
     auth.consultarMe().subscribe({ error: () => {} });
     auth.guardarSesion({ token: TOKEN_ADMIN, correo: 'admin@noir.com', rol: 'ADMIN' });
     http
-      .expectOne('http://localhost:8080/api/auth/me')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me')
       .flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(auth.esAdmin()).toBe(true);
     expect(navegar).not.toHaveBeenCalled();
@@ -110,7 +110,7 @@ describe('AuthService JWT', () => {
   it('registra públicamente con password y sin rol ni Authorization', () => {
     const { id, rol, estado, ...datos } = usuario;
     auth.registrar({ ...datos, password: 'clave' }).subscribe();
-    const req = http.expectOne('http://localhost:8080/api/registro');
+    const req = http.expectOne('https://noir-backend-h8zo.onrender.com/api/registro');
     expect(req.request.method).toBe('POST');
     expect(req.request.body.password).toBe('clave');
     expect(req.request.body.rol).toBeUndefined();

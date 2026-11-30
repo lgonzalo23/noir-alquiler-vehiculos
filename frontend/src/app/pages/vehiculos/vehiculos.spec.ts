@@ -17,11 +17,11 @@ describe('Catálogo público', () => {
     const fixture = TestBed.createComponent(Vehiculos),
       component = fixture.componentInstance,
       http = TestBed.inject(HttpTestingController);
-    http.expectOne('http://localhost:8080/api/categorias').flush([
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/categorias').flush([
       { id: 2, nombre: 'SUV' },
       { id: 3, nombre: 'Sedán' },
     ]);
-    http.expectOne('http://localhost:8080/api/modelos').flush([
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/modelos').flush([
       {
         id: 1,
         marca: 'Toyota',

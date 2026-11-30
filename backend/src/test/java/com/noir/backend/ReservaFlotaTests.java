@@ -168,16 +168,14 @@ class ReservaFlotaTests {
         ReservaRequestDTO periodoLibre = new ReservaRequestDTO(modelo.getId(), hoy.plusDays(3), hoy.plusDays(4));
         assertThrows(ResponseStatusException.class, () -> reservas.guardar(cliente.getCorreo(), periodoLibre));
         assertThrows(ResponseStatusException.class, () -> alquileres.eliminar(alquiler.getId()));
-        assertThrows(ResponseStatusException.class, () -> alquileres.finalizar(alquiler.getId(), null));
-        assertThrows(ResponseStatusException.class,
-                () -> alquileres.finalizar(alquiler.getId(), primera.getFechaInicio().minusDays(1)));
-        assertThrows(ResponseStatusException.class, () -> alquileres.finalizar(alquiler.getId(), hoy.plusDays(1)));
 
-        AlquilerDTO finalizado = alquileres.finalizar(alquiler.getId(), hoy);
+        AlquilerDTO finalizado = alquileres.finalizar(alquiler.getId());
         assertEquals("FINALIZADO", finalizado.getEstado());
         assertEquals(hoy, finalizado.getFechaDevolucion());
         assertEquals("DISPONIBLE", vehiculos.buscarPorId(unidad.getId()).getEstado());
-        assertThrows(ResponseStatusException.class, () -> alquileres.finalizar(alquiler.getId(), hoy));
+        ResponseStatusException duplicado = assertThrows(ResponseStatusException.class,
+                () -> alquileres.finalizar(alquiler.getId()));
+        assertEquals(HttpStatus.CONFLICT, duplicado.getStatusCode());
         assertThrows(ResponseStatusException.class, () -> alquileres.eliminar(alquiler.getId()));
         assertEquals(unidad.getId(), reservas.guardar(cliente.getCorreo(), periodoLibre).getVehiculoId());
     }

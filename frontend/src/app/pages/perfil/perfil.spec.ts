@@ -18,7 +18,7 @@ describe('Perfil', () => {
     });
     const fixture = TestBed.createComponent(Perfil),
       http = TestBed.inject(HttpTestingController);
-    http.expectOne('http://localhost:8080/api/auth/me').flush({
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me').flush({
       id: 2,
       nombres: 'Ana',
       apellidos: 'NOIR',
@@ -62,11 +62,11 @@ describe('Edición de Perfil', () => {
     auth = TestBed.inject(AuthService);
     auth.login(usuario.correo, 'clave').subscribe();
     http
-      .expectOne('http://localhost:8080/api/auth/login')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/login')
       .flush({ token: TOKEN_USER, correo: 'ana@noir.com', rol: 'USER' });
-    http.expectOne('http://localhost:8080/api/auth/me').flush(usuario);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me').flush(usuario);
     fixture = TestBed.createComponent(Perfil);
-    http.expectOne('http://localhost:8080/api/auth/me').flush(usuario);
+    http.expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me').flush(usuario);
   });
   afterEach(() => {
     http.verify();
@@ -78,7 +78,7 @@ describe('Edición de Perfil', () => {
     perfil.editar();
     perfil.formulario.setValue({ nombres: 'Ana María', apellidos: 'Nuevo', telefono: '999888777' });
     perfil.guardar();
-    const req = http.expectOne('http://localhost:8080/api/auth/me');
+    const req = http.expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me');
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({
       nombres: 'Ana María',
@@ -106,14 +106,14 @@ describe('Edición de Perfil', () => {
     fixture.componentInstance.editar();
     fixture.componentInstance.formulario.controls.telefono.setValue('123');
     fixture.componentInstance.guardar();
-    http.expectNone('http://localhost:8080/api/auth/me');
+    http.expectNone('https://noir-backend-h8zo.onrender.com/api/auth/me');
     expect(fixture.componentInstance.error()).toContain('9 dígitos');
   });
   it('conserva el formulario y muestra error ante 403', () => {
     fixture.componentInstance.editar();
     fixture.componentInstance.guardar();
     http
-      .expectOne('http://localhost:8080/api/auth/me')
+      .expectOne('https://noir-backend-h8zo.onrender.com/api/auth/me')
       .flush(null, { status: 403, statusText: 'Forbidden' });
     expect(fixture.componentInstance.editando()).toBe(true);
     expect(fixture.componentInstance.guardando()).toBe(false);
